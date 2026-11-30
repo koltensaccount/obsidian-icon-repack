@@ -186,14 +186,14 @@ function visitIcons(node, visit) {
 }
 
 class IconWindow {
-  constructor(window, savedFillColor, savedLaserColor) {
+  constructor(window, savedFillColor, savedLaserColor, onColorActivity) {
+    this.window = window;
     this.doc = window.document;
     this.savedFillColor = savedFillColor;
     this.savedLaserColor = savedLaserColor;
+    this.onColorActivity = onColorActivity;
     this.fillPreviews = new Set();
-    this.fillColor = null;
     this.laserPreviews = new Set();
-    this.laserColor = null;
     this.painted = new Map();
     this.templates = new Map();
     this.inlineIds = new Map();
@@ -203,9 +203,8 @@ class IconWindow {
         for (const node of record.addedNodes) visitIcons(node, this.paint);
       }
       // Choosing a Fill or Laser color saves it and rebuilds FineNotes' options.
-      // Refresh any existing Fill/Laser icons along with newly drawn controls.
-      if (this.fillPreviews.size) this.refreshFillColor();
-      if (this.laserPreviews.size) this.refreshLaserColor();
+      // Refresh any existing Fill/Laser icons across all open windows.
+      this.onColorActivity();
     });
 
     for (const [id, entry] of Object.entries(inlineIcons)) {
@@ -214,6 +213,13 @@ class IconWindow {
       const key = signature(before);
       this.inlineIds.set(key, this.inlineIds.has(key) ? null : id);
     }
+    this.onInteraction = () => {
+      if (this.fillPreviews.size || this.laserPreviews.size) {
+        this.window.queueMicrotask(() => this.onColorActivity());
+      }
+    };
+    this.doc.addEventListener("click", this.onInteraction, true);
+    this.doc.addEventListener("input", this.onInteraction, true);
     this.observer.observe(this.doc.body, { childList: true, subtree: true });
     this.doc.querySelectorAll("svg").forEach(this.paint);
   }
@@ -259,13 +265,11 @@ class IconWindow {
     if (ink) svg.style.setProperty(INK_VAR, ink.getAttribute("fill"));
     if (fillPreview) {
       this.fillPreviews.add(svg);
-      this.refreshFillColor();
-      svg.style.setProperty(INK_VAR, this.fillColor);
+      svg.style.setProperty(INK_VAR, this.savedFillColor());
     }
     if (laserPreview) {
       this.laserPreviews.add(svg);
-      this.refreshLaserColor();
-      svg.style.setProperty(LASER_VAR, this.laserColor);
+      svg.style.setProperty(LASER_VAR, this.laserColorFor(svg));
     }
 
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
@@ -295,18 +299,30 @@ class IconWindow {
     svg.replaceChildren(...Array.from(svg.children).filter(isMetadata), ...replacement);
   };
 
+  laserColorFor(svg) {
+    // Prefer the live swatch inside the same Laser options pill when present,
+    // so the pill's icon always matches its own swatch even across views.
+    const pill = svg.closest(".goodobsidian-options");
+    const disc = pill?.querySelector(".goodobsidian-laser-color .goodobsidian-text-disc");
+    const swatch = disc?.style.backgroundColor || disc?.style.background;
+    if (swatch && this.window.CSS.supports("color", swatch)) return swatch;
+    return this.savedLaserColor();
+  }
+
   refreshFillColor() {
+    if (!this.fillPreviews.size) return;
     const color = this.savedFillColor();
-    if (color === this.fillColor) return;
-    this.fillColor = color;
-    for (const svg of this.fillPreviews) svg.style.setProperty(INK_VAR, color);
+    for (const svg of this.fillPreviews) {
+      if (svg.style.getPropertyValue(INK_VAR) !== color) svg.style.setProperty(INK_VAR, color);
+    }
   }
 
   refreshLaserColor() {
-    const color = this.savedLaserColor();
-    if (color === this.laserColor) return;
-    this.laserColor = color;
-    for (const svg of this.laserPreviews) svg.style.setProperty(LASER_VAR, color);
+    if (!this.laserPreviews.size) return;
+    for (const svg of this.laserPreviews) {
+      const color = this.laserColorFor(svg);
+      if (svg.style.getPropertyValue(LASER_VAR) !== color) svg.style.setProperty(LASER_VAR, color);
+    }
   }
 
   getTemplate(id) {
@@ -330,6 +346,8 @@ class IconWindow {
   }
 
   close() {
+    this.doc.removeEventListener("click", this.onInteraction, true);
+    this.doc.removeEventListener("input", this.onInteraction, true);
     this.observer.disconnect();
     for (const svg of this.painted.keys()) this.restore(svg);
     this.templates.clear();
@@ -376,14 +394,27 @@ module.exports = class IconRepack extends Plugin {
     });
   }
 
+  refreshPreviews() {
+    for (const { view } of this.windows.values()) {
+      view.refreshFillColor();
+      view.refreshLaserColor();
+    }
+  }
+
   watch(window) {
     if (!this.active || !window?.document.body || this.windows.has(window)) return;
-    const hexColor = (value, fallback) =>
-      typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : fallback;
+    const validColor = (value, fallback) =>
+      typeof value === "string" && value.trim() && window.CSS.supports("color", value.trim())
+        ? value.trim()
+        : fallback;
+    const fineNotesSettings = () =>
+      this.app.plugins?.getPlugin?.("finenotes")?.settings ??
+      this.app.plugins?.getPlugin?.("goodobsidian")?.settings;
     const view = new IconWindow(
       window,
-      () => hexColor(this.app.plugins?.getPlugin?.("finenotes")?.settings?.fillColor, DEFAULT_FILL_COLOR),
-      () => hexColor(this.app.plugins?.getPlugin?.("finenotes")?.settings?.laserDefaultColor, DEFAULT_LASER_COLOR),
+      () => validColor(fineNotesSettings()?.fillColor, DEFAULT_FILL_COLOR),
+      () => validColor(fineNotesSettings()?.laserDefaultColor ?? fineNotesSettings()?.laserColor, DEFAULT_LASER_COLOR),
+      () => this.refreshPreviews(),
     );
     const onPageHide = () => this.close(window);
     window.addEventListener("pagehide", onPageHide);

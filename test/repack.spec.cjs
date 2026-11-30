@@ -253,6 +253,38 @@ test("Laser pointer previews the saved color in existing and newly rendered Fine
   });
 });
 
+test("Laser options pill icon follows its live swatch even when settings differ", async ({ page }) => {
+  await loadRepack(page);
+  const colors = await page.evaluate(async () => {
+    window.repackFineNotes.settings.laserDefaultColor = "#ff3b30";
+    const pill = document.createElement("div");
+    pill.className = "goodobsidian-options";
+    pill.innerHTML =
+      '<div class="goodobsidian-tool-note"><span class="goodobsidian-tool-note-icon">' +
+      '<svg class="svg-icon lucide-pointer" viewBox="0 0 24 24"><path d="M1 1h4"/></svg>' +
+      '</span><span>Laser pointer</span></div>' +
+      '<button class="goodobsidian-shape-color clickable-icon goodobsidian-laser-color">' +
+      '<span class="goodobsidian-text-disc" style="background: #2f9e44"></span></button>';
+    document.body.append(pill);
+    const paint = () => [
+      ...pill.querySelectorAll('path[stroke*="--icon-repack-laser"]'),
+    ].map((el) => getComputedStyle(el).stroke).concat(
+      [...pill.querySelectorAll('circle[fill*="--icon-repack-laser"]')].map((el) => getComputedStyle(el).fill),
+    );
+    await Promise.resolve();
+    const initial = paint();
+    pill.querySelector(".goodobsidian-text-disc").style.background = "#0a84ff";
+    pill.querySelector(".goodobsidian-laser-color").click();
+    await Promise.resolve();
+    const afterClick = paint();
+    return { initial, afterClick };
+  });
+  expect(colors).toEqual({
+    initial: ["rgb(47, 158, 68)", "rgb(47, 158, 68)", "rgb(47, 158, 68)"],
+    afterClick: ["rgb(10, 132, 255)", "rgb(10, 132, 255)", "rgb(10, 132, 255)"],
+  });
+});
+
 test("a changed pen keeps its original drawing and paint", async ({ page }) => {
   await loadRepack(page);
   const stock = await page.evaluate(async (template) => {
