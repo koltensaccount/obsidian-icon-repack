@@ -64,11 +64,18 @@ for (const [id, refs] of Object.entries(penReference)) {
         { value: "#2f9e44", expected: "rgb(47, 158, 68)" },
         { value: "#1a1a1a", expected: "rgb(26, 26, 26)" },
         { value: "#fff1cc", expected: "rgb(255, 241, 204)", rim: true },
+        { value: "#1a1a1a", expected: "rgb(26, 26, 26)", rim: true },
       ];
       const cases = [];
+      const outlinePaint = (element) => {
+        const { stroke, strokeWidth, strokeLinecap, strokeLinejoin } = getComputedStyle(element);
+        return { stroke, strokeWidth, strokeLinecap, strokeLinejoin };
+      };
       for (const { value, expected, rim } of colors) {
         const svg = make(refs[rim ? 1 : 0], rim ? "#ffffff" : "#1953b1", value);
         root.replaceChildren(svg);
+        const stockPart = [...svg.children].find((part) => part.getAttribute("fill") === value);
+        const stockRim = rim && outlinePaint(stockPart);
         await Promise.resolve();
         const base = [...svg.querySelectorAll("path, circle")].find(
           (part) => getComputedStyle(part).fill === expected,
@@ -81,11 +88,12 @@ for (const [id, refs] of Object.entries(penReference)) {
         probe.style.color = "color-mix(in srgb, " + value + " 82%, white)";
         root.append(probe);
         const facetMatches = facet && getComputedStyle(facet).fill === getComputedStyle(probe).color;
+        const renderedRim = rim && base && outlinePaint(base);
         if (svg.getAttribute("data-icon-repack") !== id || !base || !facetMatches ||
-            (rim && getComputedStyle(base).strokeWidth !== "1px")) {
+            (rim && JSON.stringify(renderedRim) !== JSON.stringify(stockRim))) {
           cases.push({ color: value, fills: [...svg.querySelectorAll("path, circle")].map(
             (part) => getComputedStyle(part).fill,
-          ), baseStroke: base && getComputedStyle(base).strokeWidth });
+          ), stockRim, renderedRim });
         }
       }
       return cases;
@@ -111,6 +119,42 @@ test("every direct-drawn artwork fixture resolves to its own replacement", async
     return drawings.filter(([id, svg]) => svg.dataset.iconRepack !== id).map(([id]) => id);
   }, fixtures);
   expect(missed).toEqual([]);
+});
+
+test("the Library folder silhouette follows the live folder color and restores stock paint", async ({ page }) => {
+  await loadRepack(page);
+  // FineNotes paints the folder on its SVG root and changes --gob-folder in
+  // place from the Style popover. Text color is independent of that tint.
+  await page.addStyleTag({ content: `
+    .goodobsidian-library-folder-art { color: white; }
+    .goodobsidian-library-folder-back { fill: color-mix(in srgb, var(--gob-folder) 78%, black); }
+  ` });
+  const id = "custom:goodobsidian-library-folder-back";
+  const before = inline[id].before.replace(
+    ' fill="none"', ' class="goodobsidian-library-folder-back" preserveAspectRatio="none"',
+  ).replace(' fill="currentColor"', '');
+  const result = await page.evaluate(async ({ before }) => {
+    const folder = document.createElement("div");
+    folder.className = "goodobsidian-library-folder-art";
+    folder.style.setProperty("--gob-folder", "#3eb3d2");
+    folder.innerHTML = before;
+    const svg = folder.firstElementChild;
+    const stock = svg.firstElementChild;
+    document.querySelector("main").append(folder);
+    await Promise.resolve();
+    const paint = () => getComputedStyle(svg.firstElementChild).fill;
+    const first = paint();
+    const firstExpected = getComputedStyle(svg).fill;
+    const marker = svg.dataset.iconRepack;
+    const changedDrawing = svg.firstElementChild.getAttribute("d") !== stock.getAttribute("d");
+    folder.style.setProperty("--gob-folder", "#ec894a");
+    const second = paint();
+    const secondExpected = getComputedStyle(svg).fill;
+    window.disposeRepack();
+    return { marker, changedDrawing, tintChanged: first !== second, colorsMatch:
+      first === firstExpected && second === secondExpected, restored: svg.firstElementChild === stock };
+  }, { before });
+  expect(result).toEqual({ marker: id, changedDrawing: true, tintChanged: true, colorsMatch: true, restored: true });
 });
 
 test("a changed pen keeps its original drawing and paint", async ({ page }) => {

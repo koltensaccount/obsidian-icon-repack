@@ -197,8 +197,12 @@ class IconWindow {
       for (const child of replacement) {
         for (const part of [child, ...child.querySelectorAll("[fill]")]) {
           if (part.getAttribute("fill") === TOKEN_VALUES.ink || part.getAttribute("fill") === TOKEN_VALUES.hl) {
-            part.setAttribute("stroke", "currentColor");
-            part.setAttribute("stroke-width", "1");
+            // The filled redesign has no stroke defaults on its SVG root.
+            // Carry over the original rim, including its rounded corners.
+            for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
+              const paint = ink.getAttribute(name) ?? svg.getAttribute(name);
+              if (paint !== null) part.setAttribute(name, paint);
+            }
           }
         }
       }
