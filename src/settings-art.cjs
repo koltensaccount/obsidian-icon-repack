@@ -22,7 +22,7 @@ function settingsReplacement(svg, id) {
     if (cls) node.setAttribute("class", cls);
     for (const [name, value] of Object.entries(attrs)) {
       const attribute = String(value);
-      if (!ART_ATTRS.has(name) || /url\(/i.test(attribute) || !validGeometryAttribute(doc, name, attribute)) {
+      if (!ART_ATTRS.has(name) || /url\(/i.test(attribute) || !validGeometryAttribute(name, attribute)) {
         throw new Error("Invalid drawing attribute");
       }
       node.setAttribute(name, attribute);

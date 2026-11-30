@@ -45,6 +45,30 @@ test("all named and inline replacements pass browser SVG validation", async ({ p
   expect(rejected).toEqual([]);
 });
 
+test("rendering and fallback work when the browser has no CSS d property", async ({ page }) => {
+  const badId = "lucide-search";
+  const goodId = "lucide-eraser";
+  const badPath = '<svg viewBox="0 0 24 24"><path d="M1 1L8 8L"/></svg>';
+  const corruptBundle = bundle.replace(
+    JSON.stringify(badId) + ": " + JSON.stringify(named[badId]),
+    JSON.stringify(badId) + ": " + JSON.stringify(badPath),
+  );
+  await page.evaluate(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = (name, value) => name === "d" ? false : supports(name, value);
+  });
+  await loadRepack(page, corruptBundle);
+  const outcome = await page.evaluate(async ({ badId, goodId }) => {
+    const host = document.querySelector("main");
+    host.innerHTML = [goodId, badId].map((id) =>
+      '<svg class="svg-icon ' + id + '" viewBox="0 0 24 24"><path d="M1 1H8"/></svg>',
+    ).join("");
+    await Promise.resolve();
+    return [...host.children].map((svg) => svg.dataset.iconRepack ?? svg.firstElementChild.getAttribute("d"));
+  }, { badId, goodId });
+  expect(outcome).toEqual([goodId, "M1 1H8"]);
+});
+
 for (const [id, refs] of Object.entries(penReference)) {
   test(`${id} renders the saved ink after a redraw and retains the contrast rim`, async ({ page }) => {
     await loadRepack(page);

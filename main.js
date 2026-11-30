@@ -2002,7 +2002,7 @@ function svgTemplate(doc, source, validate = true) {
     el.namespaceURI === SVG_NS && SVG_TAGS.has(el.localName) &&
     Array.from(el.attributes).every((attr) => (
       SVG_ATTRS.has(attr.name) && !/url\(/i.test(attr.value) &&
-      validGeometryAttribute(doc, attr.name, attr.value)
+      validGeometryAttribute(attr.name, attr.value)
     )),
   );
   const geometry = svg.querySelector(
@@ -2023,14 +2023,64 @@ function svgTemplate(doc, source, validate = true) {
   return svg;
 }
 
-function validGeometryAttribute(doc, name, value) {
-  if (name === "d") return !!value && doc.defaultView.CSS.supports("d", "path(" + JSON.stringify(value) + ")");
+function validGeometryAttribute(name, value) {
+  if (name === "d") return validSvgPath(value);
   if (name === "viewBox") {
     const box = value.trim().split(/[\s,]+/).map(Number);
     return box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
   }
   if (GEOMETRY.includes(name) && name !== "transform" && name !== "points") {
     return value.trim() !== "" && Number.isFinite(Number(value));
+  }
+  return true;
+}
+
+const PATH_PARAMETERS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+const PATH_NUMBER = /[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:e[+-]?\d+)?/iy;
+const PATH_SPACE = /[ \t\r\n]*/y;
+
+// The SVG d attribute works even in WebKit versions without the CSS d
+// property. Check the command groups directly so those browsers can still
+// replace valid icons and reject truncated or malformed paths.
+function validSvgPath(value) {
+  const path = value.trim();
+  if (!/^[Mm]/.test(path)) return false;
+
+  let offset = 0;
+  let command = "";
+  while (offset < path.length) {
+    const explicit = /[a-z]/i.test(path[offset]);
+    if (explicit) {
+      command = path[offset++].toUpperCase();
+      if (!Object.hasOwn(PATH_PARAMETERS, command)) return false;
+    } else if (!command || command === "Z") {
+      return false;
+    }
+
+    for (let index = 0; index < PATH_PARAMETERS[command]; index++) {
+      PATH_SPACE.lastIndex = offset;
+      PATH_SPACE.exec(path);
+      offset = PATH_SPACE.lastIndex;
+      if (path[offset] === "," && (index > 0 || !explicit)) {
+        PATH_SPACE.lastIndex = offset + 1;
+        PATH_SPACE.exec(path);
+        offset = PATH_SPACE.lastIndex;
+      }
+      if (command === "A" && (index === 3 || index === 4)) {
+        // Consecutive arc flags can be packed together with the next number.
+        if (path[offset] !== "0" && path[offset] !== "1") return false;
+        offset++;
+      } else {
+        PATH_NUMBER.lastIndex = offset;
+        const number = PATH_NUMBER.exec(path);
+        if (!number || !Number.isFinite(Number(number[0]))) return false;
+        offset = PATH_NUMBER.lastIndex;
+      }
+    }
+
+    PATH_SPACE.lastIndex = offset;
+    PATH_SPACE.exec(path);
+    offset = PATH_SPACE.lastIndex;
   }
   return true;
 }
@@ -2309,7 +2359,7 @@ function settingsReplacement(svg, id) {
     if (cls) node.setAttribute("class", cls);
     for (const [name, value] of Object.entries(attrs)) {
       const attribute = String(value);
-      if (!ART_ATTRS.has(name) || /url\(/i.test(attribute) || !validGeometryAttribute(doc, name, attribute)) {
+      if (!ART_ATTRS.has(name) || /url\(/i.test(attribute) || !validGeometryAttribute(name, attribute)) {
         throw new Error("Invalid drawing attribute");
       }
       node.setAttribute(name, attribute);
