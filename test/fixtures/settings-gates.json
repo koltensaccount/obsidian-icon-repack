@@ -1,0 +1,20 @@
+{
+  "updates": ["updates=remind|dot","updates=remind"],
+  "startWith": ["tool=pen|highlighter","tool=eraser","tool=select"],
+  "lasso": ["lasso=on","lasso=off"],
+  "textDrag": ["drag=off","drag=on"],
+  "pressure": ["pressure=off","pressure=on"],
+  "contextMenu": ["menu=on"],
+  "readWith": ["read=grape|mine","read=mine"],
+  "undo": ["undo=on","undo=off"],
+  "barrel": ["barrel=erase|lasso|pan|none","barrel=erase-hover","barrel=erase|erase-hover","barrel=lasso","barrel=pan","barrel=none"],
+  "stylusClick": ["click=pen-menu","click=eraser","click=none"],
+  "tilt": ["tilt=off","tilt=on"],
+  "ownFolder": ["own=on","own=off"],
+  "libraryButton": ["library=on"],
+  "folderNotebooks": ["folders=on","folders=off"],
+  "calc": ["calc=on"],
+  "style": ["style=brutalist|retro","style=material|fluent","style=default|material|fluent","style=glass","style=paper","style=soft","style=compact"],
+  "simpleLook": ["simple=on","simple=off","sribbon=on","sleft=on","sright=on","sstatus=on"],
+  "autoRecognize": ["auto=on","auto=off"]
+}

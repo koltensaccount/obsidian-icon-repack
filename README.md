@@ -27,6 +27,12 @@ Desktop compatibility was verified in Obsidian 1.14.4 with an unmodified build o
 
 ## Build
 
-Run `npm run build` to regenerate the bundled `main.js` and `npm run check` to check the bundle. The build uses Node.js and has no package dependencies.
+Run `npm run build` to regenerate the bundled `main.js` and `npm run check` to check the bundle. The build uses Node.js. The bundled Obsidian plugin has no runtime package dependencies.
+
+## Test
+
+Run `npm ci`, `npx playwright install chromium --only-shell`, then `npm test`. The browser suite reports pass or fail for SVG validation across the catalog, direct-drawing matches, computed pen colors after redraws, the three eraser modes, live states for all 18 Settings illustrations, and restoration of the originals.
+
+The direct-drawing and Settings tests use fixtures from the supported FineNotes baseline. Unrecognized drawings from newer FineNotes versions can still fall back. Use `REPACK_BUNDLE` with `npx playwright test` to check a previously built bundle against the same suite.
 
 See [Lucide and Feather notices](LICENSE-LUCIDE) and [FineNotes’ MIT notice](LICENSE-FINENOTES).

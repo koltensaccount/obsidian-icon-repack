@@ -1,0 +1,237 @@
+const { expect, test } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+const root = join(__dirname, "..");
+const bundle = readFileSync(process.env.REPACK_BUNDLE ?? join(root, "main.js"), "utf8");
+const named = require("../icons.json");
+const inline = require("../inline-icons.json");
+const penReference = require("../pen-reference.json");
+const stockGates = require("./fixtures/settings-gates.json");
+
+async function loadRepack(page, source = bundle) {
+  await page.setContent('<main class="goodobsidian-test" style="--background-primary:white"></main>');
+  await page.addStyleTag({ path: join(root, "styles.css") });
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  await page.addScriptTag({ content: `(() => {
+    const documentRoot = document.querySelector("main");
+    const dispose = [];
+    class StubPlugin {
+      app = { workspace: {
+        containerEl: documentRoot, on() {},
+        onLayoutReady(callback) { callback(); }, iterateAllLeaves() {},
+      }};
+      register(callback) { dispose.unshift(callback); }
+      registerEvent() {}
+    }
+    const require = () => ({Plugin: StubPlugin});
+    const module = {};
+    ${source}
+    const plugin = new module.exports();
+    plugin.onload();
+    window.repack = plugin.windows.get(window).view;
+    window.disposeRepack = () => dispose.forEach(callback => callback());
+  })();` });
+  expect(await page.evaluate(() => typeof window.repack?.paint)).toBe("function");
+}
+
+test("all named and inline replacements pass browser SVG validation", async ({ page }) => {
+  await loadRepack(page);
+  const rejected = await page.evaluate(
+    (ids) => ids.filter((id) => !window.repack.getTemplate(id)),
+    [...Object.keys(named), ...Object.keys(inline)],
+  );
+  expect(rejected).toEqual([]);
+});
+
+for (const [id, refs] of Object.entries(penReference)) {
+  test(`${id} renders the saved ink after a redraw and retains the contrast rim`, async ({ page }) => {
+    await loadRepack(page);
+    const results = await page.evaluate(async ({ id, refs }) => {
+      const root = document.querySelector("main");
+      const ns = "http://www.w3.org/2000/svg";
+      function make(data, fromInk, toInk) {
+        const svg = document.createElementNS(ns, data.tag);
+        for (const [name, value] of Object.entries(data.attrs)) {
+          svg.setAttribute(name, name === "fill" && value === fromInk ? toInk : value);
+        }
+        for (const child of data.children) svg.append(make(child, fromInk, toInk));
+        return svg;
+      }
+
+      const colors = [
+        { value: "#e03131", expected: "rgb(224, 49, 49)" },
+        { value: "#2f9e44", expected: "rgb(47, 158, 68)" },
+        { value: "#1a1a1a", expected: "rgb(26, 26, 26)" },
+        { value: "#fff1cc", expected: "rgb(255, 241, 204)", rim: true },
+      ];
+      const cases = [];
+      for (const { value, expected, rim } of colors) {
+        const svg = make(refs[rim ? 1 : 0], rim ? "#ffffff" : "#1953b1", value);
+        root.replaceChildren(svg);
+        await Promise.resolve();
+        const base = [...svg.querySelectorAll("path, circle")].find(
+          (part) => getComputedStyle(part).fill === expected,
+        );
+        const facet = [...svg.querySelectorAll("path, circle")].find(
+          (part) => part.getAttribute("fill")?.startsWith("color-mix") &&
+            part.getAttribute("fill").includes("--icon-repack-ink"),
+        );
+        const probe = document.createElement("span");
+        probe.style.color = "color-mix(in srgb, " + value + " 82%, white)";
+        root.append(probe);
+        const facetMatches = facet && getComputedStyle(facet).fill === getComputedStyle(probe).color;
+        if (svg.getAttribute("data-icon-repack") !== id || !base || !facetMatches ||
+            (rim && getComputedStyle(base).strokeWidth !== "1px")) {
+          cases.push({ color: value, fills: [...svg.querySelectorAll("path, circle")].map(
+            (part) => getComputedStyle(part).fill,
+          ), baseStroke: base && getComputedStyle(base).strokeWidth });
+        }
+      }
+      return cases;
+    }, { id, refs });
+    expect(results).toEqual([]);
+  });
+}
+
+test("every direct-drawn artwork fixture resolves to its own replacement", async ({ page }) => {
+  await loadRepack(page);
+  const fixtures = Object.entries(inline).filter(([id]) => !id.startsWith("pen-glyph:"));
+  const missed = await page.evaluate(async (fixtures) => {
+    const container = document.querySelector("main");
+    const drawings = fixtures.map(([id, { before }]) => {
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = before;
+      const svg = wrapper.firstElementChild;
+      if (id.startsWith("custom:eraser-")) svg.classList.add("svg-icon", "goodobsidian-eraser-glyph");
+      container.append(wrapper);
+      return [id, svg];
+    });
+    await Promise.resolve();
+    return drawings.filter(([id, svg]) => svg.dataset.iconRepack !== id).map(([id]) => id);
+  }, fixtures);
+  expect(missed).toEqual([]);
+});
+
+test("a changed pen keeps its original drawing and paint", async ({ page }) => {
+  await loadRepack(page);
+  const stock = await page.evaluate(async (template) => {
+    const root = document.querySelector("main");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    for (const [name, value] of Object.entries(template.attrs)) svg.setAttribute(name, value);
+    for (const child of template.children) {
+      const part = document.createElementNS(svg.namespaceURI, child.tag);
+      for (const [name, value] of Object.entries(child.attrs)) part.setAttribute(name, value);
+      svg.append(part);
+    }
+    const changedStroke = svg.cloneNode(true);
+    changedStroke.setAttribute("stroke-width", "2.4");
+    svg.firstElementChild.setAttribute("d", "M1 1L20 20");
+    const originals = [svg.outerHTML, changedStroke.outerHTML];
+    root.append(svg, changedStroke);
+    await Promise.resolve();
+    return [svg.outerHTML, changedStroke.outerHTML].every((value, i) => value === originals[i]);
+  }, penReference["pen-glyph:fountain"][0]);
+  expect(stock).toBe(true);
+});
+
+test("all three eraser menu modes and their selected icons receive the matching replacement", async ({ page }) => {
+  await loadRepack(page);
+  const erasers = {
+    "lucide-eraser": '<svg class="svg-icon lucide-eraser" viewBox="0 0 24 24"><path d="M1 1H8"/></svg>',
+    "custom:eraser-whole-stroke": inline["custom:eraser-whole-stroke"].before,
+    "custom:eraser-by-line": inline["custom:eraser-by-line"].before,
+  };
+  const results = await page.evaluate(async (erasers) => {
+    const context = document.querySelector("main");
+    const selected = document.createElement("div");
+    selected.className = "goodobsidian-erasermode";
+    context.append(selected);
+    const rows = Object.entries(erasers).map(([id, stock]) => {
+      const row = document.createElement("button");
+      row.className = "goodobsidian-erasermode-row";
+      if (id.startsWith("custom:")) {
+        stock = stock.replace("<svg ", '<svg class="svg-icon goodobsidian-eraser-glyph" ');
+      }
+      row.innerHTML = stock;
+      row.addEventListener("click", () => { selected.innerHTML = stock; });
+      context.append(row);
+      return [id, row];
+    });
+    await Promise.resolve();
+    const actual = [];
+    for (const [id, row] of rows) {
+      row.click();
+      await Promise.resolve();
+      actual.push([id, row.firstElementChild.dataset.iconRepack, selected.firstElementChild.dataset.iconRepack]);
+    }
+    return actual;
+  }, erasers);
+  expect(results).toEqual(Object.keys(erasers).map((id) => [id, id, id]));
+});
+
+for (const [id, gates] of Object.entries(stockGates)) {
+  test(`Settings illustration ${id} follows live state changes`, async ({ page }) => {
+    await loadRepack(page);
+    const failures = await page.evaluate(async ({ id, gates }) => {
+      const row = document.createElement("div");
+      row.dataset.mark = "art:" + id;
+      row.innerHTML = '<svg class="goodobsidian-art-svg" viewBox="0 0 72 48"></svg>';
+      const svg = row.firstElementChild;
+      for (const gate of gates) {
+        const stockPart = document.createElementNS(svg.namespaceURI, "rect");
+        stockPart.dataset.when = gate;
+        svg.append(stockPart);
+      }
+      const stockParts = Array.from(svg.children);
+      document.querySelector("main").append(row);
+      await Promise.resolve();
+      const replacement = svg.querySelector("[data-repack-art]");
+      if (!replacement) return ["missing replacement"];
+      const actual = [];
+      for (const activeGate of [...gates, null]) {
+        for (const part of stockParts) part.classList.toggle("is-on", part.dataset.when === activeGate);
+        await Promise.resolve();
+        const expectedFallback = ["style=compact", "sleft=on", "sright=on", "sribbon=on", "sstatus=on"]
+          .includes(activeGate);
+        if ((getComputedStyle(replacement).display === "none") !== expectedFallback) actual.push(activeGate);
+        for (const part of replacement.querySelectorAll("[data-when]")) {
+          const isActive = part.dataset.when === activeGate;
+          const opacity = Number(getComputedStyle(part).opacity);
+          if (part.classList.contains("is-on") !== isActive || (opacity > 0) !== isActive) {
+            actual.push({ activeGate, part: part.dataset.when, opacity });
+          }
+        }
+      }
+      return actual;
+    }, { id, gates });
+    expect(failures).toEqual([]);
+  });
+}
+
+test("bad and missing entries fall back individually and disable restores stock SVGs", async ({ page }) => {
+  const brokenId = "lucide-search";
+  const intactId = "lucide-eraser";
+  const invalidSvg = '<svg viewBox="0 0 24 24"><path d="M1 1L"/></svg>';
+  const corruptBundle = bundle.replace(
+    JSON.stringify(brokenId) + ": " + JSON.stringify(named[brokenId]),
+    JSON.stringify(brokenId) + ": " + JSON.stringify(invalidSvg),
+  );
+  expect(corruptBundle).not.toBe(bundle);
+  await loadRepack(page, corruptBundle);
+  const result = await page.evaluate(async ({ brokenId, intactId }) => {
+    const root = document.querySelector("main");
+    root.innerHTML = [brokenId, "lucide-pack-missing", intactId].map(
+      (id) => '<svg class="svg-icon ' + id + '" viewBox="0 0 24 24"><path d="M1 1H8"/></svg>',
+    ).join("");
+    const elements = Array.from(root.children);
+    const original = elements.map((svg) => svg.firstElementChild);
+    await Promise.resolve();
+    const observed = elements.map((svg) => svg.dataset.iconRepack ?? null);
+    const brokenAndMissingIntact = elements.slice(0, 2).every((svg, i) => svg.firstElementChild === original[i]);
+    window.disposeRepack();
+    return { observed, brokenAndMissingIntact,
+      allRestored: elements.every((svg, i) => !svg.dataset.iconRepack && svg.firstElementChild === original[i]) };
+  }, { brokenId, intactId });
+  expect(result).toEqual({ observed: [null, null, intactId], brokenAndMissingIntact: true, allRestored: true });
+});

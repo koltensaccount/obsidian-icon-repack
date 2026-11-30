@@ -4,6 +4,10 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "check": "node build.cjs --check && node --check main.js"
+    "check": "node build.cjs --check && node --check main.js",
+    "test": "npm run check && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

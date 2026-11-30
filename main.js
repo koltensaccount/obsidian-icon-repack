@@ -1989,9 +1989,7 @@ function svgTemplate(doc, source, validate = true) {
   if (typeof source !== "string") return null;
   const parser = new doc.defaultView.DOMParser();
   const xml = parser.parseFromString(
-    '<svg xmlns="' + SVG_NS + '">' + source.replace(/var\(--([a-z-]+)\)/g, (match, token) =>
-      TOKEN_VALUES[token] ?? match,
-    ) + "</svg>",
+    '<svg xmlns="' + SVG_NS + '">' + source + "</svg>",
     "image/svg+xml",
   );
   const root = xml.documentElement;
@@ -2010,6 +2008,17 @@ function svgTemplate(doc, source, validate = true) {
     "path[d], circle[r], rect[width], line[x1], ellipse[rx], polygon[points], polyline[points]",
   );
   if (!validElements || !geometry) return null;
+  for (const element of [svg, ...svg.querySelectorAll("[fill], [stroke]")]) {
+    for (const name of ["fill", "stroke"]) {
+      const value = element.getAttribute(name);
+      // Replace the whole paint value. The design studio's var() may contain
+      // a literal color or a nested function as its preview fallback.
+      const token = value?.match(/^var\(--([a-z-]+)\s*[,)]/)?.[1];
+      if (token && Object.hasOwn(TOKEN_VALUES, token)) {
+        element.setAttribute(name, TOKEN_VALUES[token]);
+      }
+    }
+  }
   return svg;
 }
 
@@ -2121,11 +2130,14 @@ class IconWindow {
       }
       return;
     }
+    const classes = Array.from(svg.classList);
     if (svg.classList.contains("svg-icon")) {
-      id = Array.from(svg.classList).find((name) => Object.hasOwn(namedIcons, name));
-    } else if (svg.closest('[class*="goodobsidian-"]')) {
-      // FineNotes draws these directly. Match the full original geometry so
-      // any changed drawing in a future FineNotes version keeps its own SVG.
+      id = classes.find((name) => Object.hasOwn(namedIcons, name));
+    }
+    if (!id && svg.closest('[class*="goodobsidian-"]') &&
+        (!svg.classList.contains("svg-icon") || classes.some((name) => name.startsWith("goodobsidian-")))) {
+      // Direct FineNotes drawings may also carry Obsidian's sizing class
+      // (for example the Whole stroke and By line erasers).
       id = this.inlineIds.get(signature(svg));
     }
     if (!id) return;
