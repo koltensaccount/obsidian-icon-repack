@@ -18,7 +18,7 @@ Disable **Icon Repack** from Community plugins any time to restore the original 
 
 ## Coverage
 
-- The pack ships 1,901 named icons, 27 artwork entries for directly drawn SVGs, and 18 redesigned Settings illustrations. `artwork/finenotes-designs.json` preserves the FineNotes source artwork and its variants.
+- The pack ships 2,473 named icons, 27 artwork entries for directly drawn SVGs, and 18 redesigned Settings illustrations. `artwork/finenotes-designs.json` preserves the FineNotes source artwork and its variants.
 - A replacement is applied only when its artwork is valid and the rendered icon can be identified. A missing or malformed entry leaves the corresponding original visible.
 - The five pen designs require the exact known original drawing and paint structure. The selected ink color and contrast rim are carried through. If FineNotes changes a pen drawing, that pen retains FineNotes’ original.
 - Settings previews continue to follow the current setting. The pack uses the stock artwork for Compact UI Style and for Simple Look when individual UI bars are shown, since those states have no equivalent in the redesign.
