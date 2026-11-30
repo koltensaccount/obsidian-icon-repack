@@ -1,0 +1,291 @@
+.goodobsidian-art-svg > [data-repack-art] * { transition:
+    opacity 340ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    fill 340ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    stroke 340ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    stroke-width 340ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    transform 340ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  transform-box: fill-box;
+  transform-origin: center; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-when { opacity: 0; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-when.is-on { opacity: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-paper { fill: var(--art-paper, #ffffff);
+  stroke: var(--background-modifier-border); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-rule { fill: none;
+  stroke: var(--art-rule, #d5dcea);
+  stroke-width: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-surface { fill: var(--background-secondary);
+  stroke: var(--background-modifier-border); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-card { fill: var(--background-primary);
+  stroke: var(--background-modifier-border); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-card-off { fill: none;
+  stroke: var(--background-modifier-border);
+  stroke-dasharray: 3 3; }
+
+.goodobsidian-art-svg > [data-repack-art] :is(.ga-line, .ga-folder, .ga-text) { fill: none;
+  stroke: var(--text-faint);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-folder-off { fill: none;
+  stroke: var(--text-faint);
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  opacity: 0.45; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-folder-off.ga-when:not(.is-on) { opacity: 0; }
+
+.goodobsidian-art-svg > [data-repack-art] :is(.ga-accent-line, .ga-accent-box, .ga-accent-thin) { fill: none;
+  stroke: var(--interactive-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-thin { stroke-width: 1.6; }
+
+.goodobsidian-art-svg > [data-repack-art] :is(.ga-accent-solid, .ga-fill) { fill: var(--interactive-accent); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-fill-normal { fill: var(--text-normal); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-fill-muted { fill: var(--text-muted); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tool { fill: var(--text-faint); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tool-on { fill: var(--interactive-accent); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-bar { fill: var(--gob-bar-bg, var(--background-secondary));
+  stroke: var(--background-modifier-border-hover);
+  stroke-width: 1.2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-glass { fill-opacity: 0.55; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-paper { stroke-dasharray: 2 2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-shadow { fill: var(--text-normal); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-shadow-soft.ga-when.is-on { fill: var(--text-faint);
+  opacity: 0.45; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-glint { fill: none;
+  stroke: var(--text-on-accent);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  opacity: 0; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-glint.is-on { opacity: 0.8; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-body { fill: var(--background-primary);
+  stroke: var(--text-muted);
+  stroke-linejoin: round;
+  stroke-width: 1.4; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-part { fill: var(--background-modifier-border); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome { transform: translateY(-3px); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome.is-on { transform: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-start { fill: none;
+  stroke: var(--art-start-ink, currentColor);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--art-start-width, 2.6px); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-start.is-on { opacity: var(--art-start-opacity, 1); }
+
+.goodobsidian-art-svg > [data-repack-art] :is(.ga-ink-even, .ga-ink-thin, .ga-ink-broad) { fill: none;
+  stroke: var(--art-ink, currentColor);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-thin { stroke-width: 2.2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad { stroke-width: 7; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad.is-on { opacity: 0.55; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-fill,
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-dot { fill: var(--art-ink, currentColor); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-dash { fill: none;
+  stroke: var(--text-faint);
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+  stroke-width: 1.6; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-dots { fill: none;
+  stroke: var(--interactive-accent);
+  stroke-dasharray: 0 5;
+  stroke-linecap: round;
+  stroke-width: 2.2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-finger { fill: var(--interactive-accent); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-finger-off { fill: var(--text-faint); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-finger-off.is-on { opacity: 0.35; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box { fill: none;
+  stroke: var(--text-faint);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.6;
+  transform-origin: left center;
+  vector-effect: non-scaling-stroke; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handle { fill: var(--interactive-accent);
+  transform: translateX(0); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handle.is-on { transform: translateX(28px); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tilt-pen { transform: rotate(38deg);
+  transform-origin: 30% 95%; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-arrow { fill: var(--art-ink, currentColor);
+  stroke: var(--art-paper, #ffffff);
+  stroke-linejoin: round;
+  stroke-width: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-swatch-1 { fill: var(--art-swatch-1, transparent);
+  stroke: var(--art-swatch-1-line, var(--background-modifier-border)); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-swatch-2 { fill: var(--art-swatch-2, transparent);
+  stroke: var(--art-swatch-2-line, var(--background-modifier-border)); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-swatch-3 { fill: var(--art-swatch-3, transparent);
+  stroke: var(--art-swatch-3-line, var(--background-modifier-border)); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-swatch-4 { fill: var(--art-swatch-4, transparent);
+  stroke: var(--art-swatch-4-line, var(--background-modifier-border)); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-paper-width { transform: scaleX(var(--art-paper-scale, 1));
+  vector-effect: non-scaling-stroke; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-pop-in { transform: scale(0.7); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-pop-in.is-on { transform: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-spine { fill: none;
+  stroke: var(--text-on-accent);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-spine-thin { fill: none;
+  stroke: var(--text-on-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-marked { fill: hsla(var(--interactive-accent-hsl), 0.22); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-hud { fill: var(--background-primary);
+  stroke: var(--background-modifier-border); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-hud-line { stroke-width: 1.6; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-attached { stroke-dasharray: 3 3;
+  stroke-width: 1.4; }
+
+.goodobsidian-art-svg > [data-repack-art] g[transform] { transform-box: view-box; transform-origin: 0 0; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-solid { fill: var(--interactive-accent, #7c3aed); stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-facet { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.80; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-soft { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.34; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-tint { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.18; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-thin { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-line { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-noscale { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-noscale-sm { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-line-noscale { fill: none; stroke: var(--text-muted, #8b92a5); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-line-thin { fill: none; stroke: var(--text-muted, #8b92a5); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-arrow-muted { fill: none; stroke: #9aa2b8; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-rule-dark { fill: none; stroke: var(--background-modifier-border, #3c4252); stroke-width: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-hover-shadow { fill: #9aa2b8; fill-opacity: 0.42; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-body { fill: #3c4252; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-body-facet { fill: #3c4252; fill-opacity: 0.78; stroke: none; }
+
+.theme-light .goodobsidian-art-svg > [data-repack-art] .ga-body { fill: #2f3545; }
+
+.theme-light .goodobsidian-art-svg > [data-repack-art] .ga-body-facet { fill: #2f3545; fill-opacity: 0.78; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-folder-tab { fill: var(--text-muted, #8b92a5); fill-opacity: 0.22; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-hand-fill { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.14; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-hand-line { fill: none; stroke: #3c4252; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-finger-ring { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.5; stroke-linecap: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-fill { fill: #1b2a6b; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-even { fill: none; stroke: #1b2a6b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-thin { fill: none; stroke: #1b2a6b; stroke-width: 2; stroke-linecap: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad { fill: none; stroke: #1b2a6b; stroke-width: 5.5; stroke-linecap: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handwrite-ink { fill: none; stroke: #1b2a6b; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handwrite-ans { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.35; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.08; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.6; stroke-dasharray: 3.5 2.5; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text { fill: none; stroke: #6c7385; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handle { fill: var(--interactive-accent, #7c3aed); stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-spine-thin { fill: none; stroke: #ffffff; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-rec-txt { fill: var(--interactive-accent, #7c3aed); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-part { fill: var(--text-faint, #5b6275); fill-opacity: 0.65; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tab-active { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.60; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-marked { fill: rgba(124, 58, 237, 0.20); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-menu-card { fill: #1d2027; stroke: #3c4252; stroke-width: 1.1; stroke-linejoin: round; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tap-dot { fill: var(--interactive-accent, #7c3aed); stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-tap-ring { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.16; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.2; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-glass-new { fill: #ffffff; fill-opacity: 0.13; stroke: #ffffff; stroke-opacity: 0.52; stroke-width: 1.15; }
+
+.theme-light .goodobsidian-art-svg > [data-repack-art] .ga-bar-glass-new { fill: #ffffff; fill-opacity: 0.62; stroke: #94a3b8; stroke-opacity: 0.65; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-glass-band { fill: #ffffff; fill-opacity: 0.15; stroke: none; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-glass-band-thin { fill: #ffffff; fill-opacity: 0.10; stroke: none; }
+
+.theme-light .goodobsidian-art-svg > [data-repack-art] .ga-glass-band { fill: #cbd5e1; fill-opacity: 0.35; }
+
+.theme-light .goodobsidian-art-svg > [data-repack-art] .ga-glass-band-thin { fill: #cbd5e1; fill-opacity: 0.22; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-glass-rim { fill: none; stroke: #ffffff; stroke-opacity: 0.82; stroke-width: 1; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .goodobsidian-art-svg > [data-repack-art] * { transition: none; }
+}

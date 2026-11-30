@@ -1,0 +1,9 @@
+{
+  "name": "obsidian-icon-repack",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "check": "node build.cjs --check && node --check main.js"
+  }
+}

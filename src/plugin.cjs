@@ -1,0 +1,286 @@
+const { Plugin } = require("obsidian");
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PAINT = [
+  "viewBox", "fill", "fill-rule", "stroke", "stroke-width", "stroke-linecap",
+  "stroke-linejoin", "stroke-dasharray", "stroke-opacity", "fill-opacity", "opacity",
+];
+const GEOMETRY = [
+  "d", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
+  "width", "height", "points", "transform",
+];
+const ICON_MARKER = "data-icon-repack";
+const INK_VAR = "--icon-repack-ink";
+const TOKEN_VALUES = {
+  "body-facet": "color-mix(in srgb, currentColor 70%, var(--background-primary))",
+  ink: "var(--icon-repack-ink, currentColor)",
+  "ink-facet": "color-mix(in srgb, var(--icon-repack-ink, currentColor) 82%, var(--background-primary))",
+  hl: "var(--icon-repack-ink, var(--text-highlight-bg, currentColor))",
+  "hl-facet": "color-mix(in srgb, var(--icon-repack-ink, currentColor) 82%, var(--background-primary))",
+  "roll-face": "color-mix(in srgb, currentColor 48%, var(--background-primary))",
+  "bucket-wall": "color-mix(in srgb, currentColor 35%, var(--background-primary))",
+  laser: "var(--text-error, currentColor)",
+};
+
+const SVG_TAGS = new Set(["svg", "path", "circle", "rect", "line", "g", "ellipse", "polyline", "polygon"]);
+const SVG_ATTRS = new Set([...PAINT, ...GEOMETRY, "xmlns"]);
+
+function svgTemplate(doc, source, validate = true) {
+  if (typeof source !== "string") return null;
+  const parser = new doc.defaultView.DOMParser();
+  const xml = parser.parseFromString(
+    '<svg xmlns="' + SVG_NS + '">' + source.replace(/var\(--([a-z-]+)\)/g, (match, token) =>
+      TOKEN_VALUES[token] ?? match,
+    ) + "</svg>",
+    "image/svg+xml",
+  );
+  const root = xml.documentElement;
+  const svg = root.firstElementChild;
+  if (root.localName !== "svg" || root.childElementCount !== 1 || svg?.localName !== "svg" ||
+      !svg.childElementCount || !svg.hasAttribute("viewBox")) return null;
+  if (!validate) return svg;
+  const validElements = [svg, ...svg.querySelectorAll("*")].every((el) =>
+    el.namespaceURI === SVG_NS && SVG_TAGS.has(el.localName) &&
+    Array.from(el.attributes).every((attr) => (
+      SVG_ATTRS.has(attr.name) && !/url\(/i.test(attr.value) &&
+      validGeometryAttribute(doc, attr.name, attr.value)
+    )),
+  );
+  const geometry = svg.querySelector(
+    "path[d], circle[r], rect[width], line[x1], ellipse[rx], polygon[points], polyline[points]",
+  );
+  if (!validElements || !geometry) return null;
+  return svg;
+}
+
+function validGeometryAttribute(doc, name, value) {
+  if (name === "d") return !!value && doc.defaultView.CSS.supports("d", "path(" + JSON.stringify(value) + ")");
+  if (name === "viewBox") {
+    const box = value.trim().split(/[\s,]+/).map(Number);
+    return box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
+  }
+  if (GEOMETRY.includes(name) && name !== "transform" && name !== "points") {
+    return value.trim() !== "" && Number.isFinite(Number(value));
+  }
+  return true;
+}
+
+function penSnapshot(element, root = true) {
+  return {
+    tag: element.localName,
+    attrs: Object.fromEntries(Array.from(element.attributes)
+      .filter(({ name }) => !root || name !== "class")
+      .map(({ name, value }) => [name, value])),
+    children: Array.from(element.children, (child) => penSnapshot(child, false)),
+  };
+}
+
+function penSignature(snapshot, ink) {
+  return JSON.stringify([
+    snapshot.tag,
+    Object.entries(snapshot.attrs).sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, value]) => [name, name === "fill" && value === ink ? "<ink>" : value]),
+    snapshot.children.map((child) => penSignature(child, ink)),
+  ]);
+}
+
+const penSignatures = new Map(Object.entries(penReference).map(([id, [plain, rimmed]]) => [
+  id, new Set([penSignature(plain, "#1953b1"), penSignature(rimmed, "#ffffff")]),
+]));
+
+function matchedPen(svg, id) {
+  const ink = Array.from(svg.children).find((part) => {
+    const fill = part.getAttribute("fill");
+    return fill && !["none", "currentcolor"].includes(fill.toLowerCase()) &&
+      svg.ownerDocument.defaultView.CSS.supports("color", fill);
+  });
+  if (!ink || !penSignatures.get(id)?.has(penSignature(penSnapshot(svg), ink.getAttribute("fill")))) return null;
+  return ink;
+}
+
+function isMetadata(element) {
+  return element.localName === "title" || element.localName === "desc";
+}
+
+function signature(svg) {
+  const shape = (element) => [
+    element.localName,
+    GEOMETRY.flatMap((name) => {
+      const value = element.getAttribute(name);
+      return value === null ? [] : [[name, value]];
+    }),
+    Array.from(element.children, shape),
+  ];
+  return JSON.stringify([
+    svg.getAttribute("viewBox"),
+    Array.from(svg.children).filter((element) => !isMetadata(element)).map(shape),
+  ]);
+}
+
+function visitIcons(node, visit) {
+  if (node.nodeType !== 1) return;
+  if (node.namespaceURI === SVG_NS && node.localName === "svg") visit(node);
+  if (node.childElementCount) node.querySelectorAll("svg").forEach(visit);
+}
+
+class IconWindow {
+  constructor(window) {
+    this.doc = window.document;
+    this.painted = new Map();
+    this.templates = new Map();
+    this.inlineIds = new Map();
+    this.observer = new window.MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.removedNodes) visitIcons(node, this.releaseDetached);
+        for (const node of record.addedNodes) visitIcons(node, this.paint);
+      }
+    });
+
+    for (const [id, entry] of Object.entries(inlineIcons)) {
+      const before = svgTemplate(this.doc, entry.before, false);
+      if (!before) continue;
+      const key = signature(before);
+      this.inlineIds.set(key, this.inlineIds.has(key) ? null : id);
+    }
+    this.observer.observe(this.doc.body, { childList: true, subtree: true });
+    this.doc.querySelectorAll("svg").forEach(this.paint);
+  }
+
+  paint = (svg) => {
+    if (!this.doc.body.contains(svg) || this.painted.has(svg)) return;
+
+    let id;
+    if (svg.classList.contains("goodobsidian-art-svg")) {
+      const artId = svg.parentElement?.getAttribute("data-mark");
+      if (artId?.startsWith("art:") && Object.hasOwn(settingsArt, artId.slice(4))) {
+        const restore = settingsReplacement(svg, artId.slice(4));
+        if (restore) {
+          svg.setAttribute(ICON_MARKER, artId);
+          this.painted.set(svg, restore);
+        }
+      }
+      return;
+    }
+    if (svg.classList.contains("svg-icon")) {
+      id = Array.from(svg.classList).find((name) => Object.hasOwn(namedIcons, name));
+    } else if (svg.closest('[class*="goodobsidian-"]')) {
+      // FineNotes draws these directly. Match the full original geometry so
+      // any changed drawing in a future FineNotes version keeps its own SVG.
+      id = this.inlineIds.get(signature(svg));
+    }
+    if (!id) return;
+
+    const ink = id.startsWith("pen-glyph:") ? matchedPen(svg, id) : null;
+    if (id.startsWith("pen-glyph:") && !ink) return;
+    const template = this.getTemplate(id);
+    if (!template) return;
+
+    const children = Array.from(svg.childNodes);
+    const paint = PAINT.map((name) => [name, svg.getAttribute(name)]);
+    const savedStyle = svg.getAttribute("style");
+    if (ink) svg.style.setProperty(INK_VAR, ink.getAttribute("fill"));
+
+    const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
+    if (ink && ink.getAttribute("stroke") === "currentColor" && ink.getAttribute("stroke-width") === "1") {
+      for (const child of replacement) {
+        for (const part of [child, ...child.querySelectorAll("[fill]")]) {
+          if (part.getAttribute("fill") === TOKEN_VALUES.ink || part.getAttribute("fill") === TOKEN_VALUES.hl) {
+            part.setAttribute("stroke", "currentColor");
+            part.setAttribute("stroke-width", "1");
+          }
+        }
+      }
+    }
+    this.painted.set(svg, () => {
+      for (const [name, value] of paint) setAttribute(svg, name, value);
+      if (ink) setAttribute(svg, "style", savedStyle);
+      svg.replaceChildren(...children);
+    });
+    for (const name of PAINT) setAttribute(svg, name, template.getAttribute(name));
+    svg.setAttribute(ICON_MARKER, id);
+    svg.replaceChildren(...Array.from(svg.children).filter(isMetadata), ...replacement);
+  };
+
+  getTemplate(id) {
+    if (!this.templates.has(id)) {
+      const source = namedIcons[id] ?? inlineIcons[id]?.after;
+      this.templates.set(id, svgTemplate(this.doc, source));
+    }
+    return this.templates.get(id);
+  }
+
+  releaseDetached = (svg) => {
+    if (!this.doc.body.contains(svg)) this.restore(svg);
+  };
+
+  restore(svg) {
+    const restore = this.painted.get(svg);
+    if (!restore) return;
+    this.painted.delete(svg);
+    svg.removeAttribute(ICON_MARKER);
+    restore();
+  }
+
+  close() {
+    this.observer.disconnect();
+    for (const svg of this.painted.keys()) this.restore(svg);
+    this.templates.clear();
+  }
+}
+
+function setAttribute(svg, name, value) {
+  if (value === null) svg.removeAttribute(name);
+  else svg.setAttribute(name, value);
+}
+
+module.exports = class IconRepack extends Plugin {
+  windows = new Map();
+  active = false;
+
+  onload() {
+    this.active = true;
+    const { workspace, setting } = this.app;
+    // Obsidian's separate Settings window is not a workspace pop-out.
+    // Watch its document after the normal Settings action opens it.
+    const watchSettings = () => this.watch(setting?.modalEl?.ownerDocument.defaultView);
+    const originalOpen = setting?.open;
+    if (typeof originalOpen === "function") {
+      const openSettings = function (...args) {
+        const result = originalOpen.apply(this, args);
+        watchSettings();
+        return result;
+      };
+      setting.open = openSettings;
+      this.register(() => {
+        if (setting.open === openSettings) setting.open = originalOpen;
+      });
+    }
+    this.registerEvent(workspace.on("window-open", (_, window) => this.watch(window)));
+    this.registerEvent(workspace.on("window-close", (_, window) => this.close(window)));
+    workspace.onLayoutReady(() => {
+      this.watch(workspace.containerEl.ownerDocument.defaultView);
+      workspace.iterateAllLeaves((leaf) => this.watch(leaf.view.containerEl.ownerDocument.defaultView));
+      watchSettings();
+    });
+    this.register(() => {
+      this.active = false;
+      for (const window of this.windows.keys()) this.close(window);
+    });
+  }
+
+  watch(window) {
+    if (!this.active || !window?.document.body || this.windows.has(window)) return;
+    const view = new IconWindow(window);
+    const onPageHide = () => this.close(window);
+    window.addEventListener("pagehide", onPageHide);
+    this.windows.set(window, { view, onPageHide });
+  }
+
+  close(window) {
+    const entry = this.windows.get(window);
+    if (!entry) return;
+    window.removeEventListener("pagehide", entry.onPageHide);
+    entry.view.close();
+    this.windows.delete(window);
+  }
+};
