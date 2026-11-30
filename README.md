@@ -2,7 +2,15 @@
 
 An optional icon pack for Obsidian and FineNotes. It applies the 1.75 px redesign to matching icons, pen glyphs, and Settings illustrations. Your existing FineNotes installation works with the pack.
 
-## Install
+## Install with BRAT
+
+1. Install and enable [BRAT](https://community.obsidian.md/plugins/obsidian42-brat) from Obsidian’s Community plugins.
+2. Open the command palette and run **BRAT: Add a beta plugin for testing**.
+3. Paste `https://github.com/koltensaccount/obsidian-icon-repack`, select the latest release, and enable the plugin.
+
+Disable **Icon Repack** from Community plugins any time to restore the original artwork.
+
+## Install manually
 
 1. Extract the `icon-repack` folder into your vault’s `.obsidian/plugins` folder. It contains `main.js`, `manifest.json`, and `styles.css`.
 2. Reload Obsidian. Open **Settings → Community plugins** and enable **Icon Repack**.
