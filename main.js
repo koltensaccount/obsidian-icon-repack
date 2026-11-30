@@ -1971,6 +1971,7 @@ const GEOMETRY = [
 ];
 const ICON_MARKER = "data-icon-repack";
 const INK_VAR = "--icon-repack-ink";
+const DEFAULT_FILL_COLOR = "#74c0fc";
 const TOKEN_VALUES = {
   "body-facet": "color-mix(in srgb, currentColor 70%, var(--background-primary))",
   ink: "var(--icon-repack-ink, currentColor)",
@@ -2093,8 +2094,11 @@ function visitIcons(node, visit) {
 }
 
 class IconWindow {
-  constructor(window) {
+  constructor(window, savedFillColor) {
     this.doc = window.document;
+    this.savedFillColor = savedFillColor;
+    this.fillPreviews = new Set();
+    this.fillColor = null;
     this.painted = new Map();
     this.templates = new Map();
     this.inlineIds = new Map();
@@ -2103,6 +2107,9 @@ class IconWindow {
         for (const node of record.removedNodes) visitIcons(node, this.releaseDetached);
         for (const node of record.addedNodes) visitIcons(node, this.paint);
       }
+      // Choosing a Fill color saves it and rebuilds FineNotes' options.
+      // Refresh any existing Fill icons along with newly drawn menu rows.
+      if (this.fillPreviews.size) this.refreshFillColor();
     });
 
     for (const [id, entry] of Object.entries(inlineIcons)) {
@@ -2150,7 +2157,13 @@ class IconWindow {
     const children = Array.from(svg.childNodes);
     const paint = PAINT.map((name) => [name, svg.getAttribute(name)]);
     const savedStyle = svg.getAttribute("style");
+    const fillPreview = id === "lucide-paint-bucket" && !!svg.closest('[class*="goodobsidian-"]');
     if (ink) svg.style.setProperty(INK_VAR, ink.getAttribute("fill"));
+    if (fillPreview) {
+      this.fillPreviews.add(svg);
+      this.refreshFillColor();
+      svg.style.setProperty(INK_VAR, this.fillColor);
+    }
 
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
     if (ink && ink.getAttribute("stroke") === "currentColor" && ink.getAttribute("stroke-width") === "1") {
@@ -2169,13 +2182,21 @@ class IconWindow {
     }
     this.painted.set(svg, () => {
       for (const [name, value] of paint) setAttribute(svg, name, value);
-      if (ink) setAttribute(svg, "style", savedStyle);
+      if (fillPreview) this.fillPreviews.delete(svg);
+      if (ink || fillPreview) setAttribute(svg, "style", savedStyle);
       svg.replaceChildren(...children);
     });
     for (const name of PAINT) setAttribute(svg, name, template.getAttribute(name));
     svg.setAttribute(ICON_MARKER, id);
     svg.replaceChildren(...Array.from(svg.children).filter(isMetadata), ...replacement);
   };
+
+  refreshFillColor() {
+    const color = this.savedFillColor();
+    if (color === this.fillColor) return;
+    this.fillColor = color;
+    for (const svg of this.fillPreviews) svg.style.setProperty(INK_VAR, color);
+  }
 
   getTemplate(id) {
     if (!this.templates.has(id)) {
@@ -2246,7 +2267,10 @@ module.exports = class IconRepack extends Plugin {
 
   watch(window) {
     if (!this.active || !window?.document.body || this.windows.has(window)) return;
-    const view = new IconWindow(window);
+    const view = new IconWindow(window, () => {
+      const saved = this.app.plugins?.getPlugin?.("finenotes")?.settings?.fillColor;
+      return typeof saved === "string" && /^#[0-9a-f]{6}$/i.test(saved) ? saved : DEFAULT_FILL_COLOR;
+    });
     const onPageHide = () => this.close(window);
     window.addEventListener("pagehide", onPageHide);
     this.windows.set(window, { view, onPageHide });

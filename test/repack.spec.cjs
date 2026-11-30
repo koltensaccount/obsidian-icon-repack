@@ -16,8 +16,9 @@ async function loadRepack(page, source = bundle) {
   await page.addScriptTag({ content: `(() => {
     const documentRoot = document.querySelector("main");
     const dispose = [];
+    window.repackFineNotes = { settings: {} };
     class StubPlugin {
-      app = { workspace: {
+      app = { plugins: { getPlugin: (id) => id === "finenotes" ? window.repackFineNotes : null }, workspace: {
         containerEl: documentRoot, on() {},
         onLayoutReady(callback) { callback(); }, iterateAllLeaves() {},
       }};
@@ -155,6 +156,41 @@ test("the Library folder silhouette follows the live folder color and restores s
       first === firstExpected && second === secondExpected, restored: svg.firstElementChild === stock };
   }, { before });
   expect(result).toEqual({ marker: id, changedDrawing: true, tintChanged: true, colorsMatch: true, restored: true });
+});
+
+test("Fill previews the saved color in existing and newly rendered FineNotes controls", async ({ page }) => {
+  await loadRepack(page);
+  const colors = await page.evaluate(async () => {
+    const markup = '<svg class="svg-icon lucide-paint-bucket" viewBox="0 0 24 24"><path d="M1 1h4"/></svg>';
+    const menu = document.createElement("div");
+    menu.className = "goodobsidian-popover";
+    const firstRow = menu.appendChild(document.createElement("button"));
+    firstRow.dataset.moreItem = "fill";
+    firstRow.innerHTML = markup;
+    document.body.append(menu);
+    const stock = document.createElement("div");
+    stock.innerHTML = markup;
+    document.body.append(stock);
+    const paint = (holder) => [...holder.querySelectorAll('path[fill*="--icon-repack-ink"]')]
+      .map((path) => getComputedStyle(path).fill);
+
+    window.repackFineNotes.settings.fillColor = "#e03131";
+    await Promise.resolve();
+    const original = paint(firstRow);
+    const outsideFineNotes = stock.firstElementChild.style.getPropertyValue("--icon-repack-ink");
+    window.repackFineNotes.settings.fillColor = "#2f9e44";
+    const newRow = menu.appendChild(document.createElement("button"));
+    newRow.dataset.item = "fill";
+    newRow.innerHTML = markup;
+    await Promise.resolve();
+    return { original, updated: paint(firstRow), fresh: paint(newRow), outsideFineNotes };
+  });
+  expect(colors).toEqual({
+    original: ["rgb(224, 49, 49)", "rgb(224, 49, 49)"],
+    updated: ["rgb(47, 158, 68)", "rgb(47, 158, 68)"],
+    fresh: ["rgb(47, 158, 68)", "rgb(47, 158, 68)"],
+    outsideFineNotes: "",
+  });
 });
 
 test("a changed pen keeps its original drawing and paint", async ({ page }) => {
