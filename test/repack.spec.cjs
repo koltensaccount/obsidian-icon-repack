@@ -217,6 +217,42 @@ test("Fill previews the saved color in existing and newly rendered FineNotes con
   });
 });
 
+test("Laser pointer previews the saved color in existing and newly rendered FineNotes controls", async ({ page }) => {
+  await loadRepack(page);
+  const colors = await page.evaluate(async () => {
+    const markup = '<svg class="svg-icon lucide-pointer" viewBox="0 0 24 24"><path d="M1 1h4"/></svg>';
+    const pill = document.createElement("div");
+    pill.className = "goodobsidian-options";
+    const firstRow = pill.appendChild(document.createElement("span"));
+    firstRow.innerHTML = markup;
+    document.body.append(pill);
+    const stock = document.createElement("div");
+    stock.innerHTML = markup;
+    document.body.append(stock);
+    const paint = (holder) => [
+      ...holder.querySelectorAll('path[stroke*="--icon-repack-laser"]'),
+    ].map((el) => getComputedStyle(el).stroke).concat(
+      [...holder.querySelectorAll('circle[fill*="--icon-repack-laser"]')].map((el) => getComputedStyle(el).fill),
+    );
+
+    window.repackFineNotes.settings.laserDefaultColor = "#2f9e44";
+    await Promise.resolve();
+    const original = paint(firstRow);
+    const outsideFineNotes = stock.firstElementChild.style.getPropertyValue("--icon-repack-laser");
+    window.repackFineNotes.settings.laserDefaultColor = "#0a84ff";
+    const newRow = pill.appendChild(document.createElement("span"));
+    newRow.innerHTML = markup;
+    await Promise.resolve();
+    return { original, updated: paint(firstRow), fresh: paint(newRow), outsideFineNotes };
+  });
+  expect(colors).toEqual({
+    original: ["rgb(47, 158, 68)", "rgb(47, 158, 68)", "rgb(47, 158, 68)"],
+    updated: ["rgb(10, 132, 255)", "rgb(10, 132, 255)", "rgb(10, 132, 255)"],
+    fresh: ["rgb(10, 132, 255)", "rgb(10, 132, 255)", "rgb(10, 132, 255)"],
+    outsideFineNotes: "",
+  });
+});
+
 test("a changed pen keeps its original drawing and paint", async ({ page }) => {
   await loadRepack(page);
   const stock = await page.evaluate(async (template) => {

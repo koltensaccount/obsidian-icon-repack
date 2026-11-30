@@ -11,7 +11,9 @@ const GEOMETRY = [
 ];
 const ICON_MARKER = "data-icon-repack";
 const INK_VAR = "--icon-repack-ink";
+const LASER_VAR = "--icon-repack-laser";
 const DEFAULT_FILL_COLOR = "#74c0fc";
+const DEFAULT_LASER_COLOR = "#ff3b30";
 const TOKEN_VALUES = {
   "body-facet": "color-mix(in srgb, currentColor 70%, var(--background-primary))",
   ink: "var(--icon-repack-ink, currentColor)",
@@ -20,7 +22,7 @@ const TOKEN_VALUES = {
   "hl-facet": "color-mix(in srgb, var(--icon-repack-ink, currentColor) 82%, var(--background-primary))",
   "roll-face": "color-mix(in srgb, currentColor 48%, var(--background-primary))",
   "bucket-wall": "color-mix(in srgb, currentColor 35%, var(--background-primary))",
-  laser: "var(--text-error, currentColor)",
+  laser: "var(--icon-repack-laser, var(--text-error, currentColor))",
 };
 
 const SVG_TAGS = new Set(["svg", "path", "circle", "rect", "line", "g", "ellipse", "polyline", "polygon"]);
@@ -184,11 +186,14 @@ function visitIcons(node, visit) {
 }
 
 class IconWindow {
-  constructor(window, savedFillColor) {
+  constructor(window, savedFillColor, savedLaserColor) {
     this.doc = window.document;
     this.savedFillColor = savedFillColor;
+    this.savedLaserColor = savedLaserColor;
     this.fillPreviews = new Set();
     this.fillColor = null;
+    this.laserPreviews = new Set();
+    this.laserColor = null;
     this.painted = new Map();
     this.templates = new Map();
     this.inlineIds = new Map();
@@ -197,9 +202,10 @@ class IconWindow {
         for (const node of record.removedNodes) visitIcons(node, this.releaseDetached);
         for (const node of record.addedNodes) visitIcons(node, this.paint);
       }
-      // Choosing a Fill color saves it and rebuilds FineNotes' options.
-      // Refresh any existing Fill icons along with newly drawn menu rows.
+      // Choosing a Fill or Laser color saves it and rebuilds FineNotes' options.
+      // Refresh any existing Fill/Laser icons along with newly drawn controls.
       if (this.fillPreviews.size) this.refreshFillColor();
+      if (this.laserPreviews.size) this.refreshLaserColor();
     });
 
     for (const [id, entry] of Object.entries(inlineIcons)) {
@@ -247,12 +253,19 @@ class IconWindow {
     const children = Array.from(svg.childNodes);
     const paint = PAINT.map((name) => [name, svg.getAttribute(name)]);
     const savedStyle = svg.getAttribute("style");
-    const fillPreview = id === "lucide-paint-bucket" && !!svg.closest('[class*="goodobsidian-"]');
+    const inFineNotes = !!svg.closest('[class*="goodobsidian-"]');
+    const fillPreview = id === "lucide-paint-bucket" && inFineNotes;
+    const laserPreview = id === "lucide-pointer" && inFineNotes;
     if (ink) svg.style.setProperty(INK_VAR, ink.getAttribute("fill"));
     if (fillPreview) {
       this.fillPreviews.add(svg);
       this.refreshFillColor();
       svg.style.setProperty(INK_VAR, this.fillColor);
+    }
+    if (laserPreview) {
+      this.laserPreviews.add(svg);
+      this.refreshLaserColor();
+      svg.style.setProperty(LASER_VAR, this.laserColor);
     }
 
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
@@ -273,7 +286,8 @@ class IconWindow {
     this.painted.set(svg, () => {
       for (const [name, value] of paint) setAttribute(svg, name, value);
       if (fillPreview) this.fillPreviews.delete(svg);
-      if (ink || fillPreview) setAttribute(svg, "style", savedStyle);
+      if (laserPreview) this.laserPreviews.delete(svg);
+      if (ink || fillPreview || laserPreview) setAttribute(svg, "style", savedStyle);
       svg.replaceChildren(...children);
     });
     for (const name of PAINT) setAttribute(svg, name, template.getAttribute(name));
@@ -286,6 +300,13 @@ class IconWindow {
     if (color === this.fillColor) return;
     this.fillColor = color;
     for (const svg of this.fillPreviews) svg.style.setProperty(INK_VAR, color);
+  }
+
+  refreshLaserColor() {
+    const color = this.savedLaserColor();
+    if (color === this.laserColor) return;
+    this.laserColor = color;
+    for (const svg of this.laserPreviews) svg.style.setProperty(LASER_VAR, color);
   }
 
   getTemplate(id) {
@@ -357,10 +378,13 @@ module.exports = class IconRepack extends Plugin {
 
   watch(window) {
     if (!this.active || !window?.document.body || this.windows.has(window)) return;
-    const view = new IconWindow(window, () => {
-      const saved = this.app.plugins?.getPlugin?.("finenotes")?.settings?.fillColor;
-      return typeof saved === "string" && /^#[0-9a-f]{6}$/i.test(saved) ? saved : DEFAULT_FILL_COLOR;
-    });
+    const hexColor = (value, fallback) =>
+      typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : fallback;
+    const view = new IconWindow(
+      window,
+      () => hexColor(this.app.plugins?.getPlugin?.("finenotes")?.settings?.fillColor, DEFAULT_FILL_COLOR),
+      () => hexColor(this.app.plugins?.getPlugin?.("finenotes")?.settings?.laserDefaultColor, DEFAULT_LASER_COLOR),
+    );
     const onPageHide = () => this.close(window);
     window.addEventListener("pagehide", onPageHide);
     this.windows.set(window, { view, onPageHide });
