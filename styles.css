@@ -208,11 +208,11 @@
 
 .goodobsidian-art-svg > [data-repack-art] .ga-accent-line { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-accent-noscale { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-accent-noscale { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-accent-noscale-sm { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-line-noscale { fill: none; stroke: var(--text-muted, #8b92a5); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-line-noscale { fill: none; stroke: var(--text-muted, #8b92a5); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-line-thin { fill: none; stroke: var(--text-muted, #8b92a5); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -234,25 +234,33 @@
 
 .goodobsidian-art-svg > [data-repack-art] .ga-hand-fill { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.14; stroke: none; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-hand-line { fill: none; stroke: #3c4252; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-hand-line { fill: none; stroke: var(--art-ink, #1e2430); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-finger-ring { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.5; stroke-linecap: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-ink-fill { fill: #1b2a6b; stroke: none; }
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-fill { fill: var(--art-ink, #1b2a6b); stroke: none; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-ink-even { fill: none; stroke: #1b2a6b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-even { fill: none; stroke: var(--art-ink, #1b2a6b); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-ink-thin { fill: none; stroke: #1b2a6b; stroke-width: 2; stroke-linecap: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-thin { fill: none; stroke: var(--art-ink, #1b2a6b); stroke-width: 2; stroke-linecap: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad { fill: none; stroke: #1b2a6b; stroke-width: 5.5; stroke-linecap: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad { fill: none; stroke: var(--art-ink, #1b2a6b); stroke-width: 6.4; stroke-linecap: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-handwrite-ink { fill: none; stroke: #1b2a6b; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-broad.is-on { opacity: 0.36; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-handwrite-ink { fill: none; stroke: var(--art-ink, #1b2a6b); stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-handwrite-ans { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 2.35; stroke-linecap: round; stroke-linejoin: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-text-box { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.08; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.6; stroke-dasharray: 3.5 2.5; }
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.08; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.5; stroke-dasharray: 3.2 2.4; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-text { fill: none; stroke: #6c7385; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box-off { fill-opacity: 0.04; stroke: var(--text-faint, #8b92a5); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box-on { transform-box: fill-box; transform-origin: left center; transform: scaleX(0.75); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text-box-on.is-on { transform: scaleX(1); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-text { fill: none; stroke: var(--art-ink, #6c7385); stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-handle { fill: var(--interactive-accent, #7c3aed); stroke: none; }
 
@@ -264,11 +272,11 @@
 
 .goodobsidian-art-svg > [data-repack-art] .ga-tab-active { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.60; stroke: none; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-marked { fill: rgba(124, 58, 237, 0.20); }
+.goodobsidian-art-svg > [data-repack-art] .ga-marked { fill: hsla(var(--interactive-accent-hsl), 0.22); }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-menu-card { fill: #1d2027; stroke: #3c4252; stroke-width: 1.1; stroke-linejoin: round; }
+.goodobsidian-art-svg > [data-repack-art] .ga-menu-card { fill: var(--background-primary, #1d2027); stroke: var(--background-modifier-border, #3c4252); stroke-width: 1.1; stroke-linejoin: round; }
 
-.goodobsidian-art-svg > [data-repack-art] .ga-tap-dot { fill: var(--interactive-accent, #7c3aed); stroke: none; }
+.goodobsidian-art-svg > [data-repack-art] .ga-tap-dot { fill: var(--interactive-accent, #7c3aed); stroke: none; transform-box: fill-box; transform-origin: center; }
 
 .goodobsidian-art-svg > [data-repack-art] .ga-tap-ring { fill: var(--interactive-accent, #7c3aed); fill-opacity: 0.16; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.2; }
 
@@ -286,6 +294,234 @@
 
 .goodobsidian-art-svg > [data-repack-art] .ga-glass-rim { fill: none; stroke: #ffffff; stroke-opacity: 0.82; stroke-width: 1; stroke-linecap: round; }
 
+/* === Repack Settings Art Micro-Animations (pure CSS, driven by FineNotes [data-when].is-on) === */
+.goodobsidian-art-svg > [data-repack-art] .ga-pop-wrap { transform-box: fill-box; transform-origin: center; transform: scale(0.8); }
+.goodobsidian-art-svg > [data-repack-art] .ga-pop-wrap.is-on { transform: scale(1); }
+
+/* Barrel (Hold): lift on hover, press button & arrow IN and stay depressed while held */
+.goodobsidian-art-svg > [data-repack-art] .ga-barrel-lift { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="barrel=erase-hover"].is-on) .ga-barrel-lift { transform: translateY(-5px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-barrel-btn { transform: translateX(0.95px); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="barrel=none"].is-on) .ga-barrel-btn { transform: translateX(0); fill: var(--text-faint, #8b92a5); opacity: 0.6; }
+.goodobsidian-art-svg > [data-repack-art] .ga-hold-arrow { transform: translateX(1.1px); opacity: 1; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="barrel=none"].is-on) .ga-hold-arrow { transform: translateX(-2.2px); opacity: 0.22; }
+
+/* Stylus Click: concentric click waves dim on none, pop when active */
+@keyframes rk-wave-pop { 0% { transform: scale(0.68); opacity: 0; } 50% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.goodobsidian-art-svg > [data-repack-art] .ga-click-waves { transform-box: fill-box; transform-origin: right center; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="click=none"].is-on) .ga-click-waves { opacity: 0.25; transform: scale(0.85); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="click=none"]:not(.is-on)) .ga-click-waves { animation: rk-wave-pop 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Pencil Tilt: single pen pivoting smoothly around its nib at (26, 35) */
+.goodobsidian-art-svg > [data-repack-art] .ga-tilt-pivot { transform-box: view-box; transform-origin: 26px 35px; transform: rotate(16deg); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="tilt=on"].is-on) .ga-tilt-pivot { transform: rotate(60deg); }
+
+/* 2-Finger Undo: 2-beat tap bounce + tap dot ping */
+@keyframes rk-hand-tap { 0% { transform: translateY(0); } 22% { transform: translateY(2.8px) scaleY(0.96); } 45% { transform: translateY(-0.6px); } 68% { transform: translateY(2.6px) scaleY(0.96); } 100% { transform: translateY(0); } }
+@keyframes rk-dot-ping { 0% { transform: scale(0.4); opacity: 0.35; } 30% { transform: scale(1.3); opacity: 1; } 60% { transform: scale(0.85); opacity: 0.7; } 85% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.goodobsidian-art-svg > [data-repack-art] .ga-hand-group { transform-box: fill-box; transform-origin: center bottom; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="undo=on"].is-on) .ga-hand-group { animation: rk-hand-tap 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-tap-dot.is-on { animation: rk-dot-ping 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Pressure & Text Drag */
+.goodobsidian-art-svg > [data-repack-art] .ga-press-swell { transform-box: fill-box; transform-origin: center; transform: scaleY(0.75); }
+.goodobsidian-art-svg > [data-repack-art] .ga-press-swell.is-on { transform: scaleY(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-drag-handle-group { transform: translateX(-11px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-drag-handle-group.is-on { transform: translateX(0); }
+
+/* Toolbar Style: sliding shadows & glass shimmer */
+@keyframes rk-glint-sweep { 0% { transform: translateX(-10px); opacity: 0.25; } 45% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+.goodobsidian-art-svg > [data-repack-art] .ga-style-shadow { transform: translate(0, 0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-style-shadow.is-on { transform: translate(3px, 3px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-style-shadow-soft { transform: translate(0, 0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-style-shadow-soft.is-on { transform: translate(1px, 2.5px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-glass-fx.is-on { animation: rk-glint-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Simple Look: chrome retracts outward, canvas expands */
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-top { transform: translateY(-9px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-top.is-on { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-left { transform: translateX(-18px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-left.is-on { transform: translateX(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-bottom { transform: translateY(8px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-chrome-bottom.is-on { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-simple-canvas { transform-box: fill-box; transform-origin: center; transform: scale(0.9); }
+.goodobsidian-art-svg > [data-repack-art] .ga-simple-canvas.is-on { transform: scale(1); }
+
+/* Updates: real Settings gear rotates + haloed badge pops + card slides in */
+.goodobsidian-art-svg > [data-repack-art] .ga-gear { transform-box: view-box; transform-origin: 22px 24px; transform: rotate(0deg); transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-gear-stroke { stroke-width: 1.82; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="updates=remind|dot"].is-on) .ga-gear { transform: rotate(24deg); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="updates=remind"].is-on) .ga-gear { transform: rotate(48deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-upd-dot { stroke: var(--background-secondary); stroke-width: 1.6; transform-box: fill-box; transform-origin: center; transform: scale(0.2); }
+.goodobsidian-art-svg > [data-repack-art] .ga-upd-dot.is-on { transform: scale(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-upd-pop { transform-box: fill-box; transform-origin: left center; transform: translateX(6px) scale(0.86); }
+.goodobsidian-art-svg > [data-repack-art] .ga-upd-pop.is-on { transform: translateX(0) scale(1); }
+
+/* Start With & Lasso: hand-drawn lasso loop reveal + stylus tip trace (zero spinning!) */
+@keyframes rk-lasso-reveal { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -124; } }
+@keyframes rk-lasso-tip { 0% { offset-distance: 0%; opacity: 0; transform: scale(0.5); } 10% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 100% { offset-distance: 100%; opacity: 0; transform: scale(0.5); } }
+.goodobsidian-art-svg > [data-repack-art] .ga-start { stroke-dasharray: 96; stroke-dashoffset: 96; }
+.goodobsidian-art-svg > [data-repack-art] .ga-start.is-on { stroke-dashoffset: 0; }
+.goodobsidian-art-svg > [data-repack-art] .ga-wipe-wrap { transform-box: fill-box; transform-origin: center; transform: translateX(-8px) rotate(-10deg) scale(0.84); }
+.goodobsidian-art-svg > [data-repack-art] .ga-wipe-wrap.is-on { transform: translateX(0) rotate(0deg) scale(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-accent { stroke: var(--interactive-accent, #7c3aed); }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-cover { fill: none; stroke: var(--art-paper, #ffffff); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 124; stroke-dashoffset: -124; pointer-events: none; }
+.goodobsidian-art-svg > [data-repack-art] .ga-start-lasso.is-on .ga-lasso-cover,
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="lasso=on"].is-on) .ga-lasso-cover { animation: rk-lasso-reveal 620ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards; }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-tip { fill: var(--interactive-accent, #7c3aed); opacity: 0; offset-rotate: 0deg; }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-tip-start { offset-path: path("M17 17C23 9 43 9 53 16C60 21 59 30 51 35C42 40 23 39 16 32C11 27 12 21 17 17Z"); }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-tip-touch { offset-path: path("M12 17C17 9 34 8 44 15C50 20 50 29 44 34C36 39 18 39 12 33C7 28 8 22 12 17Z"); }
+.goodobsidian-art-svg > [data-repack-art] .ga-start-lasso.is-on .ga-lasso-tip,
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="lasso=on"].is-on) .ga-lasso-tip { animation: rk-lasso-tip 620ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="lasso=on"].is-on) .ga-lasso-loop { stroke: var(--interactive-accent, #7c3aed); }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-lift { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-lasso-lift.is-on { transform: translateY(-2.8px); }
+
+/* Vault & UI: Own Folder, Folder Notebooks, Library Button, Context Menu */
+.goodobsidian-art-svg > [data-repack-art] .ga-own-nb { transform: translateX(0); }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="own=on"].is-on) .ga-own-nb { transform: translateX(2px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-right { transform: translateX(-6px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-right.is-on { transform: translateX(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-folder-open-wrap { transform-box: fill-box; transform-origin: left bottom; transform: scaleY(0.86) skewX(6deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-folder-open-wrap.is-on { transform: scaleY(1) skewX(0deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-swap-wrap { transform-box: fill-box; transform-origin: center; transform: scale(0.76) rotate(-6deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-swap-wrap.is-on { transform: scale(1) rotate(0deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-drop-in { transform-box: fill-box; transform-origin: center top; transform: translateY(-8px) scale(0.78); }
+.goodobsidian-art-svg > [data-repack-art] .ga-drop-in.is-on { transform: translateY(0) scale(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-menu-row { transform-box: fill-box; transform-origin: top center; transform: translateY(-6px) scaleY(0.75); }
+.goodobsidian-art-svg > [data-repack-art] .ga-menu-row.is-on { transform: translateY(0) scaleY(1); }
+
+/* Canvas & AI: Auto Recognize, Calc Notes, Read With, Spell Underline */
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-down { transform: translateY(-5px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-down.is-on { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-sparkle { transform-box: fill-box; transform-origin: center; transform: scale(0.2) rotate(-45deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-sparkle.is-on { transform: scale(1) rotate(0deg); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-up { transform: translateY(5px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-up.is-on { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-calc-ans { stroke-dasharray: 72; stroke-dashoffset: 72; }
+.goodobsidian-art-svg > [data-repack-art] .ga-calc-ans.is-on { stroke-dashoffset: 0; }
+.goodobsidian-art-svg > [data-repack-art] .ga-wipe-lr { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-wipe-lr.is-on { transform: scaleX(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-dots-wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-dots-wipe.is-on { transform: scaleX(1); }
+
+/* === Repack Cohesive 72x48 Settings Tiles (.goodobsidian-tile[data-repack-tile]) === */
+.goodobsidian-tile[data-repack-tile] {
+  background-color: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+.goodobsidian-tile[data-repack-tile] > svg.goodobsidian-art-svg {
+  width: 72px;
+  height: 48px;
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-card-soft {
+  fill: hsla(var(--interactive-accent-hsl), 0.14);
+  stroke: hsla(var(--interactive-accent-hsl), 0.30);
+  stroke-width: 1;
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-ink-teal {
+  fill: none;
+  stroke: #1d6354;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-white-fill { fill: #ffffff; stroke: none; }
+.goodobsidian-art-svg > [data-repack-art] .ga-sum-num { stroke-width: 1.75; }
+.goodobsidian-art-svg > [data-repack-art] .ga-sum-bar { stroke-width: 1.5; }
+.goodobsidian-art-svg > [data-repack-art] .ico-accent {
+  fill: none;
+  stroke: var(--interactive-accent, #7c3aed);
+  color: var(--interactive-accent, #7c3aed);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.goodobsidian-art-svg > [data-repack-art] .ico-muted {
+  fill: none;
+  stroke: var(--text-muted, #8b92a5);
+  color: var(--text-muted, #8b92a5);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 6 Newly Animated Toggle Tiles (pure CSS via Obsidian's .checkbox-container.is-enabled) */
+.goodobsidian-art-svg > [data-repack-art] .ga-bulb-glow { transform-box: fill-box; transform-origin: center; transform: scale(0.45); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art] .ga-bulb-rays { transform-box: fill-box; transform-origin: center; transform: scale(0.65); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art] .ga-bulb-icon { stroke: var(--text-muted, #8b92a5); color: var(--text-muted, #8b92a5); }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-glow,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-glow { transform: scale(1); opacity: 1; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-rays,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-rays { transform: scale(1); opacity: 1; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-icon,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-bulb-icon { stroke: var(--interactive-accent, #7c3aed); color: var(--interactive-accent, #7c3aed); }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-opt-drawer { transform-box: fill-box; transform-origin: top center; transform: translateY(-10px) scaleY(0.75); opacity: 0; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-opt-drawer,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-opt-drawer { transform: translateY(0) scaleY(1); opacity: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-eink-screen { fill: color-mix(in srgb, var(--interactive-accent, #7c3aed), var(--background-primary, #2a2d34) 86%); }
+.goodobsidian-art-svg > [data-repack-art] .ga-eink-wave { stroke: var(--interactive-accent, #7c3aed); }
+.goodobsidian-art-svg > [data-repack-art] .ga-eink-badge { transform-box: fill-box; transform-origin: center; transform: scale(0.6); opacity: 0; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-eink-screen,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-eink-screen { fill: #f5f5f2; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-eink-wave,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-eink-wave { stroke: #111317; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-eink-badge,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-eink-badge { transform: scale(1); opacity: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-sum-ans { stroke-width: 1.9; stroke-dasharray: 44; stroke-dashoffset: 44; opacity: 0; transition: stroke-dashoffset 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; }
+.goodobsidian-art-svg > [data-repack-art] .ga-sum-badge { transform-box: fill-box; transform-origin: center; transform: scale(0.8); opacity: 0.35; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-sum-ans,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-sum-ans { stroke-dashoffset: 0; opacity: 1; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-sum-badge,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-sum-badge { transform: scale(1); opacity: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-cost-pill { transform-box: fill-box; transform-origin: center; transform: translateY(5px) scale(0.75); opacity: 0; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-cost-pill,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-cost-pill { transform: translateY(0) scale(1); opacity: 1; }
+
+.goodobsidian-art-svg > [data-repack-art] .ga-img-frame { transform-box: fill-box; transform-origin: center; transform: scale(0.82); stroke: var(--text-muted, #8b92a5); }
+.goodobsidian-art-svg > [data-repack-art] .ga-comp-in { transform-box: fill-box; transform-origin: center; transform: scale(1); opacity: 1; }
+.goodobsidian-art-svg > [data-repack-art] .ga-comp-out { transform-box: fill-box; transform-origin: center; transform: scale(0.8); opacity: 0; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-img-frame,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-img-frame { transform: scale(1.06); stroke: var(--interactive-accent, #7c3aed); }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-comp-in,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-comp-in { transform: scale(0.7); opacity: 0; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-comp-out,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-comp-out { transform: scale(1); opacity: 1; }
+
+/* Import PDF slides as notes: standalone slide (OFF) -> portrait notebook page reveals, slide glides to top half, notes write below (ON) */
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-page { transform-box: fill-box; transform-origin: center; transform: scaleY(0.72); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-card { transform-box: view-box; transform-origin: 36px 24px; transform: translateY(0) scale(1); }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-frame { fill: var(--background-primary, #ffffff); stroke: var(--text-muted, #8b92a5); stroke-width: 1.4; }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-thumb { fill: hsla(var(--interactive-accent-hsl), 0.22); stroke: none; }
+.goodobsidian-art-svg > [data-repack-art] .ga-slide-notes { stroke-width: 1.65; stroke-dasharray: 64; stroke-dashoffset: 64; opacity: 0; transition: stroke-dashoffset 480ms 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms 120ms ease; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-slide-page,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-slide-page { transform: scaleY(1); opacity: 1; }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-slide-card,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-slide-card { transform: translateY(-8.5px) scale(0.68); }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-slide-frame,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-slide-frame { stroke: var(--interactive-accent, #7c3aed); }
+.setting-item:has(.checkbox-container.is-enabled) .goodobsidian-art-svg > [data-repack-art] .ga-slide-notes,
+.setting-item:not(:has(.checkbox-container)) .goodobsidian-art-svg > [data-repack-art] .ga-slide-notes { stroke-dashoffset: 0; opacity: 1; }
+
+/* === Repack "How to embed a notebook" 160x112 Embed Pictures === */
+.goodobsidian-embed-picture > [data-repack-art] .e-note { fill: var(--background-primary); stroke: var(--background-modifier-border); stroke-width: 1.2; }
+.goodobsidian-embed-picture > [data-repack-art] .e-title { fill: none; stroke: var(--text-normal); stroke-width: 3; stroke-linecap: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-txt { fill: none; stroke: var(--text-faint); stroke-opacity: 0.55; stroke-width: 2; stroke-linecap: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-ink { fill: none; stroke: var(--art-ink, #1e2430); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-chip { fill: var(--background-secondary); stroke: var(--background-modifier-border); stroke-width: 1; }
+.goodobsidian-embed-picture > [data-repack-art] .e-scroll-track { fill: none; stroke: var(--text-faint); stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-badge-bg { fill: rgba(24, 26, 32, 0.82); stroke: none; }
+.goodobsidian-embed-picture > [data-repack-art] .e-badge-txt { fill: #ffffff; font-size: 7.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; text-anchor: middle; }
+.goodobsidian-embed-picture > [data-repack-art] .e-syn-txt { fill: var(--interactive-accent, #7c3aed); font-size: 7.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
+.goodobsidian-embed-picture > [data-repack-art] .e-crop { fill: none; stroke: var(--interactive-accent, #7c3aed); stroke-width: 1.4; stroke-dasharray: 4 3; stroke-linecap: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-sketch { fill: none; stroke: var(--text-normal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.goodobsidian-embed-picture > [data-repack-art] .e-sketch-dim { stroke-opacity: 0.72; }
+.goodobsidian-embed-picture > [data-repack-art] .e-pencil { fill: none; stroke: var(--text-faint); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
 @media (prefers-reduced-motion: reduce) {
-  .goodobsidian-art-svg > [data-repack-art] * { transition: none; }
+  .goodobsidian-art-svg > [data-repack-art] * { transition: none; animation: none !important; }
 }

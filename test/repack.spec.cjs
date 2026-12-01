@@ -407,3 +407,85 @@ test("bad and missing entries fall back individually and disable restores stock 
   }, { brokenId, intactId });
   expect(result).toEqual({ observed: [null, null, intactId], brokenAndMissingIntact: true, allRestored: true });
 });
+
+test("all 41 cohesive Settings tile cards render, animate on toggle, and restore cleanly", async ({ page }) => {
+  const settingsArt = require("../settings-art.json");
+  const iconKeys = Object.keys(settingsArt).filter((k) => k.startsWith("icon:"));
+  expect(iconKeys.length).toBe(41);
+  await loadRepack(page);
+  const outcome = await page.evaluate(async (keys) => {
+    const root = document.querySelector("main");
+    const failed = [];
+    for (const key of keys) {
+      const item = document.createElement("div");
+      item.className = "setting-item";
+      item.innerHTML =
+        `<div class="goodobsidian-mark goodobsidian-tile" data-mark="${key}">` +
+        `<svg class="svg-icon lucide-${key.slice(5)}" viewBox="0 0 24 24"><path d="M1 1H8"/></svg></div>` +
+        `<div class="checkbox-container is-enabled"></div>`;
+      root.append(item);
+    }
+    await Promise.resolve();
+    const tiles = Array.from(root.querySelectorAll(".goodobsidian-tile"));
+    for (let i = 0; i < keys.length; i++) {
+      const tile = tiles[i];
+      const svg = tile.querySelector("svg");
+      if (!tile.hasAttribute("data-repack-tile") || !svg.querySelector("[data-repack-art]") || svg.getAttribute("viewBox") !== "0 0 72 48") {
+        failed.push("render:" + keys[i]);
+      }
+    }
+    // Verify toggle animation responds to .is-enabled removal on lightbulb
+    const bulbItem = root.querySelector('[data-mark="icon:lightbulb"]').closest(".setting-item");
+    const glowOn = Number(getComputedStyle(bulbItem.querySelector(".ga-bulb-glow")).opacity);
+    bulbItem.querySelector(".checkbox-container").classList.remove("is-enabled");
+    const glowOff = Number(getComputedStyle(bulbItem.querySelector(".ga-bulb-glow")).opacity);
+    if (!(glowOn > 0 && glowOff === 0)) failed.push(`toggle:${glowOn}->${glowOff}`);
+
+    window.disposeRepack();
+    for (let i = 0; i < keys.length; i++) {
+      const tile = tiles[i];
+      const svg = tile.querySelector("svg");
+      if (tile.hasAttribute("data-repack-tile") || svg.getAttribute("viewBox") !== "0 0 24 24") {
+        failed.push("restore:" + keys[i]);
+      }
+    }
+    return failed;
+  }, iconKeys);
+  expect(outcome).toEqual([]);
+});
+
+test("all 5 redesigned Embed Pictures replace and restore cleanly", async ({ page }) => {
+  await loadRepack(page);
+  const outcome = await page.evaluate(async () => {
+    const root = document.querySelector("main");
+    const codes = [
+      "![[Notebook]]",
+      "![[Notebook#page=3]]",
+      "![[Notebook#Region name]]",
+      "![[Notebook#id=hw-…]]",
+      "![](Notebook.notebook.md#page=3)",
+    ];
+    for (const code of codes) {
+      const card = document.createElement("div");
+      card.className = "goodobsidian-embed-card";
+      card.innerHTML = `<svg class="goodobsidian-art-svg goodobsidian-embed-picture" viewBox="0 0 160 112" aria-label="${code}: test"><rect width="10" height="10"/></svg><code>${code}</code>`;
+      root.append(card);
+    }
+    await Promise.resolve();
+    const svgs = Array.from(root.querySelectorAll(".goodobsidian-embed-picture"));
+    const failed = [];
+    for (const svg of svgs) {
+      if (!svg.querySelector("[data-repack-art]") || !svg.dataset.iconRepack?.startsWith("embed:")) {
+        failed.push("render:" + svg.getAttribute("aria-label"));
+      }
+    }
+    window.disposeRepack();
+    for (const svg of svgs) {
+      if (svg.querySelector("[data-repack-art]") || svg.dataset.iconRepack) {
+        failed.push("restore:" + svg.getAttribute("aria-label"));
+      }
+    }
+    return failed;
+  });
+  expect(outcome).toEqual([]);
+});

@@ -228,16 +228,40 @@ class IconWindow {
     if (!this.doc.body.contains(svg) || this.painted.has(svg)) return;
 
     let id;
+    const markEl = svg.parentElement;
+    const markKey = markEl?.getAttribute("data-mark");
     if (svg.classList.contains("goodobsidian-art-svg")) {
-      const artId = svg.parentElement?.getAttribute("data-mark");
-      if (artId?.startsWith("art:") && Object.hasOwn(settingsArt, artId.slice(4))) {
-        const restore = settingsReplacement(svg, artId.slice(4));
+      if (svg.classList.contains("goodobsidian-embed-picture")) {
+        const embedId = embedKeyOf(svg);
+        if (embedId && Object.hasOwn(settingsArt, embedId)) {
+          const restore = embedReplacement(svg, embedId);
+          if (restore) {
+            svg.setAttribute(ICON_MARKER, embedId);
+            this.painted.set(svg, restore);
+          }
+        }
+        return;
+      }
+      if (markKey?.startsWith("art:") && Object.hasOwn(settingsArt, markKey.slice(4))) {
+        const restore = settingsReplacement(svg, markKey.slice(4));
         if (restore) {
-          svg.setAttribute(ICON_MARKER, artId);
+          svg.setAttribute(ICON_MARKER, markKey);
           this.painted.set(svg, restore);
         }
       }
       return;
+    }
+    if (markKey?.startsWith("icon:") &&
+        markEl.classList.contains("goodobsidian-tile") &&
+        markEl.classList.contains("goodobsidian-mark") &&
+        !markEl.closest(".goodobsidian-sec-shortcuts") &&
+        Object.hasOwn(settingsArt, markKey)) {
+      const restore = tileReplacement(svg, markKey);
+      if (restore) {
+        svg.setAttribute(ICON_MARKER, markKey);
+        this.painted.set(svg, restore);
+        return;
+      }
     }
     const classes = Array.from(svg.classList);
     if (svg.classList.contains("svg-icon")) {
