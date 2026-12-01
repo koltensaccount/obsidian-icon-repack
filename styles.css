@@ -337,15 +337,82 @@
 .goodobsidian-art-svg > [data-repack-art] .ga-style-shadow-soft.is-on { transform: translate(1px, 2.5px); }
 .goodobsidian-art-svg > [data-repack-art] .ga-glass-fx.is-on { animation: rk-glint-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Simple Look: chrome retracts outward, canvas expands */
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-top { transform: translateY(-9px); }
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-top.is-on { transform: translateY(0); }
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-left { transform: translateX(-18px); }
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-left.is-on { transform: translateX(0); }
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-bottom { transform: translateY(8px); }
-.goodobsidian-art-svg > [data-repack-art] .ga-chrome-bottom.is-on { transform: translateY(0); }
-.goodobsidian-art-svg > [data-repack-art] .ga-simple-canvas { transform-box: fill-box; transform-origin: center; transform: scale(0.9); }
-.goodobsidian-art-svg > [data-repack-art] .ga-simple-canvas.is-on { transform: scale(1); }
+/* Simple Look: modular real Obsidian chrome bars + dynamic non-overlapping canvas */
+.goodobsidian-art-svg > [data-repack-art]:has(.ga-sl-canvas) {
+  --sl-l: 4px;
+  --sl-r: 68px;
+  --sl-t: 4px;
+  --sl-b: 44px;
+  --sl-left-x: 4px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=off"].is-on) {
+  --sl-l: 25.5px;
+  --sl-r: 68px;
+  --sl-t: 12.5px;
+  --sl-b: 37.5px;
+  --sl-left-x: 10.5px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=on"].is-on):has([data-when="sribbon=on"].is-on) {
+  --sl-l: 10.5px;
+  --sl-left-x: 10.5px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=on"].is-on):has([data-when="sleft=on"].is-on):not(:has([data-when="sribbon=on"].is-on)) {
+  --sl-l: 19px;
+  --sl-left-x: 4px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=on"].is-on):has([data-when="sleft=on"].is-on):has([data-when="sribbon=on"].is-on) {
+  --sl-l: 25.5px;
+  --sl-left-x: 10.5px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=on"].is-on):has([data-when="sright=on"].is-on) {
+  --sl-r: 53px;
+}
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=on"].is-on):has([data-when="sstatus=on"].is-on) {
+  --sl-b: 37.5px;
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-sl-panel {
+  fill: var(--background-secondary-alt, var(--background-secondary));
+  stroke: var(--background-modifier-border);
+  stroke-width: 0.9;
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-side-rect {
+  y: var(--sl-t);
+  height: calc(var(--sl-b) - var(--sl-t));
+  transition: y 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-side-marks {
+  transform: translateY(var(--sl-t));
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-sl-canvas {
+  fill: var(--background-primary);
+  stroke: var(--background-modifier-border);
+  stroke-width: 1.1;
+  x: var(--sl-l);
+  y: var(--sl-t);
+  width: calc(var(--sl-r) - var(--sl-l));
+  height: calc(var(--sl-b) - var(--sl-t));
+  transition:
+    x 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    y 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-sl-lines {
+  transform: translate(calc(var(--sl-l) + 4.5px), calc(var(--sl-t) + 6px));
+}
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-top { transform: translateY(-10px); }
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-top.is-on { transform: translateY(0); }
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-ribbon { transform: translateX(-8px); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=off"].is-on) .ga-bar-ribbon,
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="sribbon=on"].is-on) .ga-bar-ribbon { transform: translateX(0); opacity: 1; }
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-left { transform: translateX(-18px); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=off"].is-on) .ga-bar-left,
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="sleft=on"].is-on) .ga-bar-left { transform: translateX(var(--sl-left-x)); opacity: 1; }
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-right { transform: translateX(16px); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="sright=on"].is-on) .ga-bar-right { transform: translateX(0); opacity: 1; }
+.goodobsidian-art-svg > [data-repack-art] .ga-bar-status { transform: translateY(8px); opacity: 0; }
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="simple=off"].is-on) .ga-bar-status,
+.goodobsidian-art-svg > [data-repack-art]:has([data-when="sstatus=on"].is-on) .ga-bar-status { transform: translateY(0); opacity: 1; }
 
 /* Updates: real Settings gear rotates + haloed badge pops + card slides in */
 .goodobsidian-art-svg > [data-repack-art] .ga-gear { transform-box: view-box; transform-origin: 22px 24px; transform: rotate(0deg); transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1); }

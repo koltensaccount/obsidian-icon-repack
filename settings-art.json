@@ -1605,7 +1605,37 @@
     },
     {
       "tag": "g",
-      "cls": "ga-chrome-top",
+      "cls": "ga-sl-gate",
+      "attrs": {},
+      "when": "simple=on"
+    },
+    {
+      "tag": "g",
+      "cls": "ga-sl-gate",
+      "attrs": {},
+      "when": "sribbon=on"
+    },
+    {
+      "tag": "g",
+      "cls": "ga-sl-gate",
+      "attrs": {},
+      "when": "sleft=on"
+    },
+    {
+      "tag": "g",
+      "cls": "ga-sl-gate",
+      "attrs": {},
+      "when": "sright=on"
+    },
+    {
+      "tag": "g",
+      "cls": "ga-sl-gate",
+      "attrs": {},
+      "when": "sstatus=on"
+    },
+    {
+      "tag": "g",
+      "cls": "ga-bar-top",
       "attrs": {},
       "when": "simple=off",
       "kids": [
@@ -1613,16 +1643,164 @@
           "tag": "path",
           "cls": "ga-rule-dark",
           "attrs": {
-            "d": "M1 11.5h70"
+            "d": "M1 10.5h70"
           }
         },
         {
           "tag": "rect",
           "cls": "ga-tab-active",
           "attrs": {
-            "x": 7,
-            "y": 5.5,
-            "width": 16,
+            "x": 10.5,
+            "y": 4,
+            "width": 15,
+            "height": 4.4,
+            "rx": 1.4
+          }
+        },
+        {
+          "tag": "rect",
+          "cls": "ga-chrome-part",
+          "attrs": {
+            "x": 27.5,
+            "y": 4.5,
+            "width": 11,
+            "height": 3.5,
+            "rx": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "cls": "ga-chrome-part",
+          "attrs": {
+            "cx": 6.2,
+            "cy": 6.2,
+            "r": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "tag": "g",
+      "cls": "ga-bar-ribbon",
+      "attrs": {},
+      "kids": [
+        {
+          "tag": "rect",
+          "cls": "ga-sl-panel ga-side-rect",
+          "attrs": {
+            "x": 4,
+            "width": 4.5,
+            "rx": 1.5
+          }
+        },
+        {
+          "tag": "g",
+          "cls": "ga-side-marks",
+          "attrs": {},
+          "kids": [
+            {
+              "tag": "circle",
+              "cls": "ga-fill",
+              "attrs": {
+                "cx": 6.25,
+                "cy": 4.5,
+                "r": 1.05
+              }
+            },
+            {
+              "tag": "circle",
+              "cls": "ga-tool",
+              "attrs": {
+                "cx": 6.25,
+                "cy": 9.5,
+                "r": 0.95
+              }
+            },
+            {
+              "tag": "circle",
+              "cls": "ga-tool",
+              "attrs": {
+                "cx": 6.25,
+                "cy": 14.5,
+                "r": 0.95
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "g",
+      "cls": "ga-bar-left",
+      "attrs": {},
+      "kids": [
+        {
+          "tag": "rect",
+          "cls": "ga-sl-panel ga-side-rect",
+          "attrs": {
+            "x": 0,
+            "width": 13,
+            "rx": 2
+          }
+        },
+        {
+          "tag": "g",
+          "cls": "ga-side-marks",
+          "attrs": {},
+          "kids": [
+            {
+              "tag": "path",
+              "cls": "ga-line-thin",
+              "attrs": {
+                "d": "M3 5h7M3 9.5h5.2M3 14h6.4"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "g",
+      "cls": "ga-bar-right",
+      "attrs": {},
+      "kids": [
+        {
+          "tag": "rect",
+          "cls": "ga-sl-panel ga-side-rect",
+          "attrs": {
+            "x": 55,
+            "width": 13,
+            "rx": 2
+          }
+        },
+        {
+          "tag": "g",
+          "cls": "ga-side-marks",
+          "attrs": {},
+          "kids": [
+            {
+              "tag": "path",
+              "cls": "ga-line-thin",
+              "attrs": {
+                "d": "M58 5h7M58 9.5h5M58 14h6"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "g",
+      "cls": "ga-bar-status",
+      "attrs": {},
+      "kids": [
+        {
+          "tag": "rect",
+          "cls": "ga-sl-panel",
+          "attrs": {
+            "x": 4,
+            "y": 39.5,
+            "width": 64,
             "height": 4.5,
             "rx": 1.5
           }
@@ -1631,119 +1809,43 @@
           "tag": "rect",
           "cls": "ga-chrome-part",
           "attrs": {
-            "x": 25,
-            "y": 6,
-            "width": 12,
-            "height": 3.8,
-            "rx": 1.2
+            "x": 52,
+            "y": 41,
+            "width": 6,
+            "height": 1.6,
+            "rx": 0.8
           }
-        }
-      ]
-    },
-    {
-      "tag": "g",
-      "cls": "ga-chrome-left",
-      "attrs": {},
-      "when": "simple=off",
-      "kids": [
+        },
         {
           "tag": "rect",
           "cls": "ga-chrome-part",
           "attrs": {
-            "x": 5.5,
-            "y": 14,
-            "width": 3.5,
-            "height": 22,
-            "rx": 1
-          }
-        },
-        {
-          "tag": "rect",
-          "cls": "ga-card",
-          "attrs": {
-            "x": 11,
-            "y": 14,
-            "width": 15,
-            "height": 22,
-            "rx": 2
-          }
-        },
-        {
-          "tag": "path",
-          "cls": "ga-line-thin",
-          "attrs": {
-            "d": "M14 19h9M14 23.5h7M14 28h8"
+            "x": 60,
+            "y": 41,
+            "width": 5,
+            "height": 1.6,
+            "rx": 0.8
           }
         }
       ]
     },
     {
-      "tag": "g",
-      "cls": "ga-chrome-bottom",
-      "attrs": {},
-      "when": "simple=off",
-      "kids": [
-        {
-          "tag": "rect",
-          "cls": "ga-chrome-part",
-          "attrs": {
-            "x": 5.5,
-            "y": 38.5,
-            "width": 60.5,
-            "height": 3.5,
-            "rx": 1
-          }
-        }
-      ]
+      "tag": "rect",
+      "cls": "ga-sl-canvas",
+      "attrs": {
+        "rx": 3
+      }
     },
     {
       "tag": "g",
-      "cls": "",
+      "cls": "ga-sl-lines",
       "attrs": {},
-      "when": "simple=off",
       "kids": [
-        {
-          "tag": "rect",
-          "cls": "ga-card",
-          "attrs": {
-            "x": 28.5,
-            "y": 14,
-            "width": 37.5,
-            "height": 22,
-            "rx": 2.5
-          }
-        },
         {
           "tag": "path",
           "cls": "ga-accent-line",
           "attrs": {
-            "d": "M33 20h14M33 25.5h22M33 31h16"
-          }
-        }
-      ]
-    },
-    {
-      "tag": "g",
-      "cls": "ga-simple-canvas",
-      "attrs": {},
-      "when": "simple=on",
-      "kids": [
-        {
-          "tag": "rect",
-          "cls": "ga-card",
-          "attrs": {
-            "x": 6.5,
-            "y": 6.5,
-            "width": 59,
-            "height": 35,
-            "rx": 3.5
-          }
-        },
-        {
-          "tag": "path",
-          "cls": "ga-accent-line",
-          "attrs": {
-            "d": "M13 16.5h24M13 24h38M13 31.5h28"
+            "d": "M0 0h11M0 5.5h15.5M0 11h9"
           }
         }
       ]

@@ -52,10 +52,9 @@ function settingsReplacement(svg, id) {
 
   function sync() {
     const active = new Set(stockStates.filter((el) => el.classList.contains("is-on")).map(stateOf));
-    // The original previews show these options; the redesigned artwork has
-    // no equivalent, so show the whole original illustration in those states.
-    const uncovered = active.has("style=compact") ||
-      ["sleft=on", "sright=on", "sribbon=on", "sstatus=on"].some((state) => active.has(state));
+    // The original preview shows style=compact; the redesigned style artwork has
+    // no compact variant yet, so fall back to stock only in that state.
+    const uncovered = active.has("style=compact");
     stock.style.display = uncovered ? "" : "none";
     after.style.display = uncovered ? "none" : "";
     for (const element of replacementStates) {

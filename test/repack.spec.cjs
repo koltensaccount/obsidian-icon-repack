@@ -364,8 +364,7 @@ for (const [id, gates] of Object.entries(stockGates)) {
       for (const activeGate of [...gates, null]) {
         for (const part of stockParts) part.classList.toggle("is-on", part.dataset.when === activeGate);
         await Promise.resolve();
-        const expectedFallback = ["style=compact", "sleft=on", "sright=on", "sribbon=on", "sstatus=on"]
-          .includes(activeGate);
+        const expectedFallback = activeGate === "style=compact";
         if ((getComputedStyle(replacement).display === "none") !== expectedFallback) actual.push(activeGate);
         for (const part of replacement.querySelectorAll("[data-when]")) {
           const isActive = part.dataset.when === activeGate;
