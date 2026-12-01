@@ -266,6 +266,9 @@ class IconWindow {
     const classes = Array.from(svg.classList);
     if (svg.classList.contains("svg-icon")) {
       id = classes.find((name) => Object.hasOwn(namedIcons, name));
+      if (id === "lucide-pointer" && svg.closest(".goodobsidian-more-icon") && Object.hasOwn(namedIcons, "repack-finger-pointer")) {
+        id = "repack-finger-pointer";
+      }
     }
     if (!id && svg.closest('[class*="goodobsidian-"]') &&
         (!svg.classList.contains("svg-icon") || classes.some((name) => name.startsWith("goodobsidian-")))) {

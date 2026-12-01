@@ -489,3 +489,18 @@ test("all 5 redesigned Embed Pictures replace and restore cleanly", async ({ pag
   });
   expect(outcome).toEqual([]);
 });
+
+test("Draw with finger in More panel gets pointing finger instead of laser wand", async ({ page }) => {
+  await loadRepack(page);
+  const result = await page.evaluate(async () => {
+    const root = document.querySelector("main");
+    root.innerHTML =
+      '<div class="goodobsidian-more-panel"><span class="goodobsidian-more-icon">' +
+      '<svg class="svg-icon lucide-pointer" viewBox="0 0 24 24"><path d="M1 1h4"/></svg>' +
+      '</span></div>';
+    await Promise.resolve();
+    const svg = root.querySelector("svg");
+    return { marker: svg.dataset.iconRepack, hasLaserCircle: !!svg.querySelector("circle") };
+  });
+  expect(result).toEqual({ marker: "repack-finger-pointer", hasLaserCircle: false });
+});

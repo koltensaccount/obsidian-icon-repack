@@ -2472,7 +2472,8 @@ const namedIcons = {
   "lucide-zodiac-taurus": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M18 3A6 6 0 0 1 6 3\"/></svg>",
   "lucide-zodiac-virgo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5.5a1 1 0 0 1 5 0V16a5 5 0 0 0 5 5\"/><path d=\"M16 11.5a1 1 0 0 1 5 0V16a5 5 0 0 1-5 5\"/><path d=\"M6 19V6a3 3 0 0 0-3-3h0\"/><path d=\"M6 5.5a1 1 0 0 1 5 0V19\"/></svg>",
   "lucide-zoom-in": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/></svg>",
-  "lucide-zoom-out": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/></svg>"
+  "lucide-zoom-out": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/></svg>",
+  "repack-finger-pointer": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.89 13.78A7.11 7.11 0 0 1 13.78 20.89\"/><path d=\"M17.33 11.11V10.22A1.78 1.78 0 0 0 15.56 8.44A1.78 1.78 0 0 0 13.78 10.22\"/><path d=\"M13.78 10.22V9.33A1.78 1.78 0 0 0 12 7.56A1.78 1.78 0 0 0 10.22 9.33V10.22\"/><path d=\"M10.22 9.78V4.89A1.78 1.78 0 0 0 8.44 3.11A1.78 1.78 0 0 0 6.67 4.89V13.78\"/><path d=\"M17.33 11.11A1.78 1.78 0 1 1 20.89 11.11V13.78A7.11 7.11 0 0 1 13.78 20.89H12C9.51 20.89 8 20.12 6.67 18.8L3.47 15.6A1.78 1.78 0 0 1 5.99 13.09L7.56 14.67\"/></svg>"
 };
 const inlineIcons = {
   "custom:eraser-by-line": {"before":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h13\"/><path d=\"M3 10.5h8\" stroke-dasharray=\"2 2.6\"/><path d=\"M3 16h5\"/><g transform=\"translate(10.5 10.5) scale(0.56)\"><path d=\"m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21\" vector-effect=\"non-scaling-stroke\"/><path d=\"m5 11 9 9\" vector-effect=\"non-scaling-stroke\"/></g></svg>","after":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 6H16.5\"/><path d=\"M3.5 11.2H11\" stroke-opacity=\"0.34\"/><path d=\"M3.5 16.4H8.5\"/><g transform=\"translate(9.5 8.8) scale(0.58)\" stroke=\"none\"><path d=\"M13.1 4.1A2.1 2.1 0 0 1 16.1 4.1L19.9 7.9A2.1 2.1 0 0 1 19.9 10.9L15.4 15.4L8.6 8.6Z\" fill=\"currentColor\"/><path d=\"M7.5 9.7L14.3 16.5L11.3 19.5H6.8L4 16.7A2.1 2.1 0 0 1 4 13.7Z\" fill=\"currentColor\" fill-opacity=\"0.34\"/></g></svg>"},
@@ -8188,6 +8189,9 @@ class IconWindow {
     const classes = Array.from(svg.classList);
     if (svg.classList.contains("svg-icon")) {
       id = classes.find((name) => Object.hasOwn(namedIcons, name));
+      if (id === "lucide-pointer" && svg.closest(".goodobsidian-more-icon") && Object.hasOwn(namedIcons, "repack-finger-pointer")) {
+        id = "repack-finger-pointer";
+      }
     }
     if (!id && svg.closest('[class*="goodobsidian-"]') &&
         (!svg.classList.contains("svg-icon") || classes.some((name) => name.startsWith("goodobsidian-")))) {
