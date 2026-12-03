@@ -113,7 +113,13 @@ for (const [id, refs] of Object.entries(penReference)) {
         probe.style.color = "color-mix(in srgb, " + value + " 82%, white)";
         root.append(probe);
         const facetMatches = facet && getComputedStyle(facet).fill === getComputedStyle(probe).color;
-        const renderedRim = rim && base && outlinePaint(base);
+        const parts = [...svg.querySelectorAll("path, circle")];
+        const rimPart = rim && parts.find(
+          (part, idx) => part.getAttribute("fill") === "none" &&
+            part.getAttribute("d") === base?.getAttribute("d") &&
+            idx > parts.indexOf(facet),
+        );
+        const renderedRim = rim && rimPart && outlinePaint(rimPart);
         if (svg.getAttribute("data-icon-repack") !== id || !base || !facetMatches ||
             (rim && JSON.stringify(renderedRim) !== JSON.stringify(stockRim))) {
           cases.push({ color: value, fills: [...svg.querySelectorAll("path, circle")].map(

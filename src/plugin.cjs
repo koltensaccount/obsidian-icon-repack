@@ -302,15 +302,23 @@ class IconWindow {
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
     if (ink && ink.getAttribute("stroke") === "currentColor" && ink.getAttribute("stroke-width") === "1") {
       for (const child of replacement) {
+        const rimTargets = [];
         for (const part of [child, ...child.querySelectorAll("[fill]")]) {
           if (part.getAttribute("fill") === TOKEN_VALUES.ink || part.getAttribute("fill") === TOKEN_VALUES.hl) {
-            // The filled redesign has no stroke defaults on its SVG root.
-            // Carry over the original rim, including its rounded corners.
-            for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
-              const paint = ink.getAttribute(name) ?? svg.getAttribute(name);
-              if (paint !== null) part.setAttribute(name, paint);
-            }
+            rimTargets.push(part);
           }
+        }
+        for (const part of rimTargets) {
+          // Paint the contrast rim as a stroke-only overlay AFTER the shadow facet
+          // so both highlight and shadow sides get the exact same 1px rim thickness.
+          const rim = part.cloneNode(false);
+          rim.setAttribute("fill", "none");
+          for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
+            const paint = ink.getAttribute(name) ?? svg.getAttribute(name);
+            if (paint !== null) rim.setAttribute(name, paint);
+          }
+          if (part.parentNode) part.parentNode.appendChild(rim);
+          else replacement.push(rim);
         }
       }
     }
