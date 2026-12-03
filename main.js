@@ -8050,6 +8050,14 @@ const TOKEN_VALUES = {
   laser: "var(--icon-repack-laser, var(--text-error, currentColor))",
 };
 
+const PEN_SHADED_RIM_PATHS = {
+  "pen-glyph:fountain": "M12 6.8H15.7Q16.1 6.8 16.35 7.25C18.2 9.8 18.55 12.5 17.2 15.1C16 17.45 14.4 19.6 12.65 21.9V14.45A1.5 1.5 0 0 0 12 11.6",
+  "pen-glyph:ball": "M12 13.55H14.34Q14.96 13.55 14.82 14.16L13.19 20.08Q13.14 20.25 13.14 20.45V20.75A1.14 1.14 0 0 1 12 21.89",
+  "pen-glyph:brush": "M12 6.8H15.85Q16.3 6.8 16.45 7.25C18.45 12.65 15.5 18.6 9.9 21.9",
+  "pen-glyph:calligraphy": "M12 6.8H15.75Q16.2 6.8 16.34 7.22L17.4 11.9Q17.54 12.45 17.39 13L16.48 17.3Q16.41 17.64 16.1 17.77L12 19.72M12 10.04A1.12 1.12 0 0 1 12 12.28",
+  "pen-glyph:highlighter": "M12 10.85H15.63Q16.15 10.85 16.15 11.37V18.35Q16.15 18.65 15.86 18.77L12 20.3",
+};
+
 const SVG_TAGS = new Set(["svg", "path", "circle", "rect", "line", "g", "ellipse", "polyline", "polygon"]);
 const SVG_ATTRS = new Set([...PAINT, ...GEOMETRY, "xmlns"]);
 
@@ -8335,7 +8343,8 @@ class IconWindow {
         }
         for (const part of rimTargets) {
           // Paint the contrast rim as a stroke-only overlay AFTER the shadow facet
-          // so both highlight and shadow sides get the exact same 1px rim thickness.
+          // so both highlight and shadow sides get the exact same 1px rim thickness,
+          // then shade the right half of the rim to match the collar's 3D shadow facet.
           const rim = part.cloneNode(false);
           rim.setAttribute("fill", "none");
           for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
@@ -8344,6 +8353,15 @@ class IconWindow {
           }
           if (part.parentNode) part.parentNode.appendChild(rim);
           else replacement.push(rim);
+
+          const shadedD = PEN_SHADED_RIM_PATHS[id];
+          if (shadedD) {
+            const shadedRim = rim.cloneNode(false);
+            shadedRim.setAttribute("d", shadedD);
+            shadedRim.setAttribute("stroke", TOKEN_VALUES["body-facet"]);
+            if (part.parentNode) part.parentNode.appendChild(shadedRim);
+            else replacement.push(shadedRim);
+          }
         }
       }
     }
