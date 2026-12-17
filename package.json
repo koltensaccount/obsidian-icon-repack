@@ -1,8 +1,9 @@
 {
   "name": "obsidian-icon-repack",
-  "version": "0.1.10",
+  "version": "0.1.12",
   "private": true,
   "scripts": {
+    "render:pens": "node artwork/render-pens.cjs",
     "build": "node build.cjs",
     "check": "node build.cjs --check && node --check main.js",
     "test": "npm run check && playwright test"

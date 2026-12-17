@@ -72,7 +72,8 @@ test("rendering and fallback work when the browser has no CSS d property", async
 for (const [id, refs] of Object.entries(penReference)) {
   test(`${id} renders the saved ink after a redraw and retains the contrast rim`, async ({ page }) => {
     await loadRepack(page);
-    const results = await page.evaluate(async ({ id, refs }) => {
+    const png = readFileSync(join(root, "artwork/pen-materials", id.split(":")[1] + ".png"), "base64");
+    const results = await page.evaluate(async ({ id, refs, png }) => {
       const root = document.querySelector("main");
       const ns = "http://www.w3.org/2000/svg";
       function make(data, fromInk, toInk) {
@@ -105,22 +106,19 @@ for (const [id, refs] of Object.entries(penReference)) {
         const base = [...svg.querySelectorAll("path, circle")].find(
           (part) => getComputedStyle(part).fill === expected,
         );
-        const facet = [...svg.querySelectorAll("path, circle")].find(
-          (part) => part.getAttribute("fill")?.startsWith("color-mix") &&
-            part.getAttribute("fill").includes("--icon-repack-ink"),
-        );
-        const probe = document.createElement("span");
-        probe.style.color = "color-mix(in srgb, " + value + " 82%, white)";
-        root.append(probe);
-        const facetMatches = facet && getComputedStyle(facet).fill === getComputedStyle(probe).color;
-        const parts = [...svg.querySelectorAll("path, circle")];
+        const material = svg.querySelector("g > image");
+        const parts = [...svg.querySelectorAll("path, circle, image")];
+        const matches = material && material.getAttribute("href") === "data:image/png;base64," + png &&
+          material.getAttribute("opacity") === "0.82" && material.getAttribute("pointer-events") === "none" &&
+          parts.indexOf(material) === parts.indexOf(base) + 1 &&
+          svg.querySelectorAll("image").length === 1;
         const rimPart = rim && parts.find(
           (part, idx) => part.getAttribute("fill") === "none" &&
             part.getAttribute("d") === base?.getAttribute("d") &&
-            idx > parts.indexOf(facet),
+            idx > parts.indexOf(material),
         );
         const renderedRim = rim && rimPart && outlinePaint(rimPart);
-        if (svg.getAttribute("data-icon-repack") !== id || !base || !facetMatches ||
+        if (svg.getAttribute("data-icon-repack") !== id || !base || !matches ||
             (rim && JSON.stringify(renderedRim) !== JSON.stringify(stockRim))) {
           cases.push({ color: value, fills: [...svg.querySelectorAll("path, circle")].map(
             (part) => getComputedStyle(part).fill,
@@ -128,10 +126,34 @@ for (const [id, refs] of Object.entries(penReference)) {
         }
       }
       return cases;
-    }, { id, refs });
+    }, { id, refs, png });
     expect(results).toEqual([]);
   });
 }
+
+test("Library and Writing Guides use their selected artwork and restore the originals", async ({ page }) => {
+  await loadRepack(page);
+  const ids = ["finenotes-library", "finenotes-writing-guides"];
+  const result = await page.evaluate(async (ids) => {
+    const root = document.querySelector("main");
+    root.innerHTML = ids.map((id) =>
+      '<svg class="svg-icon ' + id + '" viewBox="0 0 100 100"><path d="M1 2H3"/></svg>',
+    ).join("");
+    const before = root.innerHTML;
+    await Promise.resolve();
+    const [library, guides] = root.children;
+    const rendered = {
+      ids: [...root.children].map((svg) => svg.dataset.iconRepack),
+      spines: library.querySelectorAll('rect[fill="currentColor"]').length,
+      tilted: library.querySelector("path")?.getAttribute("fill-opacity"),
+      dashed: guides.querySelector("path[stroke-dasharray]")?.getAttribute("stroke-dasharray"),
+      strokes: guides.querySelectorAll("path").length,
+    };
+    window.disposeRepack();
+    return { ...rendered, restored: before === root.innerHTML };
+  }, ids);
+  expect(result).toEqual({ ids, spines: 2, tilted: "0.34", dashed: "1 3.25", strokes: 3, restored: true });
+});
 
 test("every direct-drawn artwork fixture resolves to its own replacement", async ({ page }) => {
   await loadRepack(page);
@@ -508,4 +530,55 @@ test("Draw with finger in More panel gets pointing finger instead of laser wand"
     return { marker: svg.dataset.iconRepack, hasLaserCircle: !!svg.querySelector("circle") };
   });
   expect(result).toEqual({ marker: "repack-finger-pointer", hasLaserCircle: false });
+});
+
+test("FineNotes inline laser glyph uses custom laser pointer icon and preserves per-glyph color", async ({ page }) => {
+  await loadRepack(page);
+  const stockLaser = inline["custom:laser-glyph"].before;
+  const result = await page.evaluate(async (stockLaser) => {
+    window.repackFineNotes.settings.laserDefaultColor = "#ff3b30";
+    const root = document.querySelector("main");
+    const menuRow = document.createElement("button");
+    menuRow.className = "goodobsidian-laser-row";
+    menuRow.innerHTML = '<span class="goodobsidian-laser-row-icon">' + stockLaser + "</span>";
+    const savedLaser = document.createElement("button");
+    savedLaser.className = "goodobsidian-tool-pen";
+    savedLaser.innerHTML = stockLaser
+      .replaceAll("#ff3b30", "#0a84ff")
+      .replace("<svg ", '<svg class="goodobsidian-tool-pen-glyph" ');
+    const rimmedLaser = document.createElement("button");
+    rimmedLaser.className = "goodobsidian-tool-pen";
+    rimmedLaser.innerHTML = stockLaser
+      .replaceAll('fill="#ff3b30"', 'fill="#ffffff" stroke="currentColor" stroke-width="1"')
+      .replace('stroke="#ff3b30"', 'stroke="currentColor"');
+    root.append(menuRow, savedLaser, rimmedLaser);
+    await Promise.resolve();
+
+    const paint = (holder) => [
+      ...holder.querySelectorAll('path[stroke*="--icon-repack-laser"]'),
+    ].map((el) => getComputedStyle(el).stroke).concat(
+      [...holder.querySelectorAll('circle[fill*="--icon-repack-laser"]')].map((el) => getComputedStyle(el).fill),
+    );
+    const markers = [menuRow, savedLaser, rimmedLaser].map((el) => el.querySelector("svg").dataset.iconRepack);
+    const colors = {
+      menu: paint(menuRow),
+      saved: paint(savedLaser),
+      rimmed: paint(rimmedLaser),
+    };
+    window.disposeRepack();
+    const restored = [menuRow, savedLaser, rimmedLaser].every((el) => {
+      const svg = el.querySelector("svg");
+      return !svg.dataset.iconRepack && !svg.style.getPropertyValue("--icon-repack-laser");
+    });
+    return { markers, colors, restored };
+  }, stockLaser);
+  expect(result).toEqual({
+    markers: ["custom:laser-glyph", "custom:laser-glyph", "custom:laser-glyph"],
+    colors: {
+      menu: ["rgb(255, 59, 48)", "rgb(255, 59, 48)", "rgb(255, 59, 48)"],
+      saved: ["rgb(10, 132, 255)", "rgb(10, 132, 255)", "rgb(10, 132, 255)"],
+      rimmed: ["rgb(255, 255, 255)", "rgb(255, 255, 255)", "rgb(255, 255, 255)"],
+    },
+    restored: true,
+  });
 });

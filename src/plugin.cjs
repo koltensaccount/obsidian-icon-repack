@@ -17,9 +17,7 @@ const DEFAULT_LASER_COLOR = "#ff3b30";
 const TOKEN_VALUES = {
   "body-facet": "color-mix(in srgb, currentColor 70%, var(--background-primary))",
   ink: "var(--icon-repack-ink, currentColor)",
-  "ink-facet": "color-mix(in srgb, var(--icon-repack-ink, currentColor) 82%, var(--background-primary))",
   hl: "var(--icon-repack-ink, var(--text-highlight-bg, currentColor))",
-  "hl-facet": "color-mix(in srgb, var(--icon-repack-ink, currentColor) 82%, var(--background-primary))",
   "roll-face": "color-mix(in srgb, currentColor 48%, var(--background-primary))",
   "bucket-wall": "color-mix(in srgb, currentColor 35%, var(--background-primary))",
   laser: "var(--icon-repack-laser, var(--text-error, currentColor))",
@@ -297,6 +295,12 @@ class IconWindow {
     const inFineNotes = !!svg.closest('[class*="goodobsidian-"]');
     const fillPreview = id === "lucide-paint-bucket" && inFineNotes;
     const laserPreview = id === "lucide-pointer" && inFineNotes;
+    const inlineLaserColor = id === "custom:laser-glyph"
+      ? Array.from(svg.children)
+          .map((part) => part.getAttribute("fill"))
+          .find((fill) => fill && !["none", "currentcolor"].includes(fill.toLowerCase()) &&
+            this.window.CSS.supports("color", fill))
+      : null;
     if (ink) svg.style.setProperty(INK_VAR, ink.getAttribute("fill"));
     if (fillPreview) {
       this.fillPreviews.add(svg);
@@ -305,6 +309,9 @@ class IconWindow {
     if (laserPreview) {
       this.laserPreviews.add(svg);
       svg.style.setProperty(LASER_VAR, this.laserColorFor(svg));
+    }
+    if (inlineLaserColor) {
+      svg.style.setProperty(LASER_VAR, inlineLaserColor);
     }
 
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
@@ -317,9 +324,7 @@ class IconWindow {
           }
         }
         for (const part of rimTargets) {
-          // Paint the contrast rim as a stroke-only overlay AFTER the shadow facet
-          // so both highlight and shadow sides get the exact same 1px rim thickness,
-          // then shade the right half of the rim to match the collar's 3D shadow facet.
+          // Keep both halves of the contrast rim above the material layer.
           const rim = part.cloneNode(false);
           rim.setAttribute("fill", "none");
           for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
@@ -344,7 +349,7 @@ class IconWindow {
       for (const [name, value] of paint) setAttribute(svg, name, value);
       if (fillPreview) this.fillPreviews.delete(svg);
       if (laserPreview) this.laserPreviews.delete(svg);
-      if (ink || fillPreview || laserPreview) setAttribute(svg, "style", savedStyle);
+      if (ink || fillPreview || laserPreview || inlineLaserColor) setAttribute(svg, "style", savedStyle);
       svg.replaceChildren(...children);
     });
     for (const name of PAINT) setAttribute(svg, name, template.getAttribute(name));
@@ -381,7 +386,19 @@ class IconWindow {
   getTemplate(id) {
     if (!this.templates.has(id)) {
       const source = namedIcons[id] ?? inlineIcons[id]?.after;
-      this.templates.set(id, svgTemplate(this.doc, source));
+      const template = svgTemplate(this.doc, source);
+      if (template && Object.hasOwn(penMaterials, id)) {
+        // Only bundled PNGs may supply an image. Keep image and href out of
+        // the SVG parser's allowlist. The group rotates the map with the nib.
+        const material = template.ownerDocument.createElementNS(SVG_NS, "image");
+        material.setAttribute("width", "24");
+        material.setAttribute("height", "24");
+        material.setAttribute("opacity", "0.82");
+        material.setAttribute("pointer-events", "none");
+        material.setAttribute("href", penMaterials[id]);
+        template.querySelector("g")?.appendChild(material);
+      }
+      this.templates.set(id, template);
     }
     return this.templates.get(id);
   }
