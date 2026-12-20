@@ -23,72 +23,6 @@ const TOKEN_VALUES = {
   laser: "var(--icon-repack-laser, var(--text-error, currentColor))",
 };
 
-const PEN_RIM_MAX_CONTRAST = 1.13;
-
-function parseRgba(value) {
-  const match = value?.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
-  if (!match) return null;
-  return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
-}
-
-function relativeLuminance([r, g, b]) {
-  const linear = (channel) => {
-    const s = channel / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-function contrastRatio(a, b) {
-  const l1 = relativeLuminance(a);
-  const l2 = relativeLuminance(b);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
-function backdropColorFor(element, win) {
-  const layers = [];
-  let current = element.parentElement;
-  while (current) {
-    const color = parseRgba(win.getComputedStyle(current).backgroundColor);
-    if (color && color[3] > 0) {
-      layers.push(color);
-      if (color[3] >= 0.99) break;
-    }
-    current = current.parentElement;
-  }
-  let bg = element.ownerDocument.body.classList.contains("theme-dark") ? [30, 30, 30] : [255, 255, 255];
-  for (let i = layers.length - 1; i >= 0; i--) {
-    const [r, g, b, a] = layers[i];
-    bg = [r * a + bg[0] * (1 - a), g * a + bg[1] * (1 - a), b * a + bg[2] * (1 - a)];
-  }
-  return bg;
-}
-
-function penNeedsContrastRim(svg, ink, win) {
-  if (!ink || ink.getAttribute("stroke") !== "currentColor" || ink.getAttribute("stroke-width") !== "1") {
-    return false;
-  }
-  const inkColor = parseRgba(win.getComputedStyle(ink).fill);
-  if (!inkColor) return true;
-  const bg = backdropColorFor(svg, win);
-  const effectiveInk = inkColor[3] < 1
-    ? [
-        inkColor[0] * inkColor[3] + bg[0] * (1 - inkColor[3]),
-        inkColor[1] * inkColor[3] + bg[1] * (1 - inkColor[3]),
-        inkColor[2] * inkColor[3] + bg[2] * (1 - inkColor[3]),
-      ]
-    : inkColor;
-  return contrastRatio(effectiveInk, bg) < PEN_RIM_MAX_CONTRAST;
-}
-
-const PEN_SHADED_RIM_PATHS = {
-  "pen-glyph:fountain": "M12 6.8H15.7Q16.1 6.8 16.35 7.25C18.2 9.8 18.55 12.5 17.2 15.1C16 17.45 14.4 19.6 12.65 21.9V14.45A1.5 1.5 0 0 0 12 11.6",
-  "pen-glyph:ball": "M12 13.55H14.34Q14.96 13.55 14.82 14.16L13.19 20.08Q13.14 20.25 13.14 20.45V20.75A1.14 1.14 0 0 1 12 21.89",
-  "pen-glyph:brush": "M12 6.8H15.85Q16.3 6.8 16.45 7.25C18.45 12.65 15.5 18.6 9.9 21.9",
-  "pen-glyph:calligraphy": "M12 6.8H15.75Q16.2 6.8 16.34 7.22L17.4 11.9Q17.54 12.45 17.39 13L16.48 17.3Q16.41 17.64 16.1 17.77L12 19.72M12 10.04A1.12 1.12 0 0 1 12 12.28",
-  "pen-glyph:highlighter": "M12 10.85H15.63Q16.15 10.85 16.15 11.37V18.35Q16.15 18.65 15.86 18.77L12 20.3",
-};
-
 const SVG_TAGS = new Set(["svg", "path", "circle", "rect", "line", "g", "ellipse", "polyline", "polygon"]);
 const SVG_ATTRS = new Set([...PAINT, ...GEOMETRY, "xmlns"]);
 
@@ -373,32 +307,11 @@ class IconWindow {
     }
 
     const replacement = Array.from(template.children, (child) => this.doc.importNode(child, true));
-    if (penNeedsContrastRim(svg, ink, this.window)) {
+    if (ink && ink.getAttribute("stroke") === "currentColor" && ink.getAttribute("stroke-width") === "1") {
       for (const child of replacement) {
-        const rimTargets = [];
         for (const part of [child, ...child.querySelectorAll("[fill]")]) {
           if (part.getAttribute("fill") === TOKEN_VALUES.ink || part.getAttribute("fill") === TOKEN_VALUES.hl) {
-            rimTargets.push(part);
-          }
-        }
-        for (const part of rimTargets) {
-          // Keep both halves of the contrast rim above the material layer.
-          const rim = part.cloneNode(false);
-          rim.setAttribute("fill", "none");
-          for (const name of ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
-            const paint = ink.getAttribute(name) ?? svg.getAttribute(name);
-            if (paint !== null) rim.setAttribute(name, paint);
-          }
-          if (part.parentNode) part.parentNode.appendChild(rim);
-          else replacement.push(rim);
-
-          const shadedD = PEN_SHADED_RIM_PATHS[id];
-          if (shadedD) {
-            const shadedRim = rim.cloneNode(false);
-            shadedRim.setAttribute("d", shadedD);
-            shadedRim.setAttribute("stroke", TOKEN_VALUES["body-facet"]);
-            if (part.parentNode) part.parentNode.appendChild(shadedRim);
-            else replacement.push(shadedRim);
+            part.classList.add("icon-repack-pen-halo");
           }
         }
       }

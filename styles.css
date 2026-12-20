@@ -592,3 +592,11 @@
 @media (prefers-reduced-motion: reduce) {
   .goodobsidian-art-svg > [data-repack-art] * { transition: none; animation: none !important; }
 }
+
+/* Subtle outer halo for low-contrast redesigned pen inks (dark & light themes) */
+svg[data-icon-repack^="pen-glyph:"] .icon-repack-pen-halo {
+  filter: drop-shadow(0 0 0.85px rgba(0, 0, 0, 0.26));
+}
+.theme-dark svg[data-icon-repack^="pen-glyph:"] .icon-repack-pen-halo {
+  filter: drop-shadow(0 0 0.85px rgba(255, 255, 255, 0.36));
+}

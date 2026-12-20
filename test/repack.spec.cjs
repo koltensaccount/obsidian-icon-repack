@@ -89,25 +89,17 @@ for (const [id, refs] of Object.entries(penReference)) {
         { value: "#e03131", expected: "rgb(224, 49, 49)", bg: "#ffffff" },
         { value: "#2f9e44", expected: "rgb(47, 158, 68)", bg: "#ffffff" },
         { value: "#1a1a1a", expected: "rgb(26, 26, 26)", bg: "#ffffff" },
-        { value: "#fff1cc", expected: "rgb(255, 241, 204)", stockRim: true, expectRim: true, bg: "#ffffff" },
-        { value: "#000000", expected: "rgb(0, 0, 0)", stockRim: true, expectRim: false, bg: "#262626", dark: true },
-        { value: "#1a1a1a", expected: "rgb(26, 26, 26)", stockRim: true, expectRim: false, bg: "#262626", dark: true },
-        { value: "#262626", expected: "rgb(38, 38, 38)", stockRim: true, expectRim: true, bg: "#262626", dark: true },
-        { value: "#000000", expected: "rgb(0, 0, 0)", stockRim: true, expectRim: true, bg: "#000000", dark: true },
+        { value: "#fff1cc", expected: "rgb(255, 241, 204)", rim: true, bg: "#ffffff" },
+        { value: "#000000", expected: "rgb(0, 0, 0)", rim: true, bg: "#262626", dark: true },
+        { value: "#1a1a1a", expected: "rgb(26, 26, 26)", rim: true, bg: "#262626", dark: true },
       ];
       const cases = [];
-      const outlinePaint = (element) => {
-        const { stroke, strokeWidth, strokeLinecap, strokeLinejoin } = getComputedStyle(element);
-        return { stroke, strokeWidth, strokeLinecap, strokeLinejoin };
-      };
-      for (const { value, expected, stockRim, expectRim, bg, dark } of colors) {
+      for (const { value, expected, rim, bg, dark } of colors) {
         document.body.classList.toggle("theme-dark", !!dark);
         root.style.backgroundColor = bg;
         root.style.color = dark ? "#dadada" : "#222222";
-        const svg = make(refs[stockRim ? 1 : 0], stockRim ? "#ffffff" : "#1953b1", value);
+        const svg = make(refs[rim ? 1 : 0], rim ? "#ffffff" : "#1953b1", value);
         root.replaceChildren(svg);
-        const stockPart = [...svg.children].find((part) => part.getAttribute("fill") === value);
-        const expectedRimPaint = expectRim && outlinePaint(stockPart);
         await Promise.resolve();
         const base = [...svg.querySelectorAll("path, circle")].find(
           (part) => part.getAttribute("fill")?.includes("--icon-repack-ink") &&
@@ -119,19 +111,15 @@ for (const [id, refs] of Object.entries(penReference)) {
           material.getAttribute("opacity") === "0.82" && material.getAttribute("pointer-events") === "none" &&
           parts.indexOf(material) === parts.indexOf(base) + 1 &&
           svg.querySelectorAll("image").length === 1;
-        const rimPart = parts.find(
-          (part, idx) => part.getAttribute("fill") === "none" &&
-            part.getAttribute("d") === base?.getAttribute("d") &&
-            idx > parts.indexOf(material),
-        );
-        const renderedRim = rimPart ? outlinePaint(rimPart) : null;
-        const rimOk = expectRim
-          ? JSON.stringify(renderedRim) === JSON.stringify(expectedRimPaint)
-          : !rimPart;
-        if (svg.getAttribute("data-icon-repack") !== id || !base || !matches || !rimOk) {
-          cases.push({ color: value, bg, expectRim: !!expectRim, fills: [...svg.querySelectorAll("path, circle")].map(
-            (part) => getComputedStyle(part).fill,
-          ), expectedRimPaint, renderedRim });
+        const hasStrokeRim = parts.some((part, idx) => part.getAttribute("fill") === "none" && idx > parts.indexOf(material));
+        const hasHaloClass = !!base?.classList.contains("icon-repack-pen-halo");
+        const computedFilter = base ? getComputedStyle(base).filter : "";
+        const expectedFilter = rim
+          ? (dark ? "drop-shadow(rgba(255, 255, 255, 0.36) 0px 0px 0.85px)" : "drop-shadow(rgba(0, 0, 0, 0.26) 0px 0px 0.85px)")
+          : "none";
+        const haloOk = !hasStrokeRim && hasHaloClass === !!rim && computedFilter === expectedFilter;
+        if (svg.getAttribute("data-icon-repack") !== id || !base || !matches || !haloOk) {
+          cases.push({ color: value, bg, rim: !!rim, hasStrokeRim, hasHaloClass, computedFilter, expectedFilter });
         }
       }
       document.body.classList.remove("theme-dark");
